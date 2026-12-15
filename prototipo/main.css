@@ -1,0 +1,146 @@
+:root {
+  --aqua:#24efd9;
+  --cyan:#14d9ef;
+  --night:#03111f;
+  --muted:#b4cadf;
+  --rule:#1d394f;
+  color-scheme:dark;
+  scroll-behavior:smooth;
+  scroll-padding-top:78px;
+}
+*,*::before,*::after {box-sizing:border-box}
+body {background:var(--night); color:#f6fbff; margin:0; font-family:Inter,Arial,system-ui,sans-serif; -webkit-font-smoothing:antialiased}
+h1,h2,h3,p {margin:0}
+h2 {font-size:clamp(2.1rem,4.2vw,3.85rem); letter-spacing:-.05em; line-height:1.06; text-wrap:balance}
+button,input,textarea,select {font:inherit}
+a {color:inherit; text-decoration:none}
+a,button {touch-action:manipulation}
+:focus-visible {outline:2px solid var(--aqua); outline-offset:4px}
+[hidden] {display:none!important}
+.wrap {width:90%; max-width:1240px; margin-inline:auto}
+.lg-skip {position:fixed; z-index:200; left:12px; top:12px; padding:16px; background:var(--night); transform:translateY(-160%)}
+.lg-skip:focus {transform:none}
+.lg-root {display:grid; min-height:100vh; place-items:center; text-align:center}
+.lg-root h1 {margin:14px 0 30px}
+.lg-header {position:sticky; top:0; z-index:100; background:#03111ff2; border-bottom:1px solid #163148; backdrop-filter:blur(18px)}
+.lg-row,.lg-brand,#lg-nav,.lg-actions,.lg-lang,.lg-buttons {display:flex; align-items:center}
+.lg-row {min-height:78px; justify-content:space-between; gap:16px}
+.lg-brand {gap:10px; font-size:1.57rem; font-weight:700; letter-spacing:-.05em}
+.lg-brand img {object-fit:contain; border-radius:27%}
+#lg-nav {gap:clamp(20px,2.7vw,40px)}
+#lg-nav a,.lg-lang a {color:#cfdeed; font-size:.93rem; padding-block:14px; transition:color .2s}
+#lg-nav a:hover,.lg-lang a:hover,.lg-lang a[aria-current=true] {color:var(--aqua)}
+.lg-actions {gap:clamp(16px,2vw,28px)}
+.lg-lang a {font-size:.8rem; font-weight:700; padding:15px 8px}
+.lg-lang a+a::before {content:'/'; margin-right:16px; color:#537089; font-weight:400}
+.lg-action {display:inline-flex; align-items:center; justify-content:center; gap:12px; border-radius:12px; font-size:.96rem; font-weight:700; min-height:54px; padding:0 22px; transition:transform .25s,box-shadow .25s,background .25s}
+.lg-action span {font-size:1.25em; font-weight:500}
+.lg-action.solid {background:linear-gradient(110deg,#28eee1,#18ddeb); color:#022031; box-shadow:0 8px 32px #06dbd915}
+.lg-action.outline {border:1px solid #31546e; background:#071f324d}
+.lg-action svg {height:19px; width:19px; stroke:var(--aqua); stroke-width:1.75; stroke-linejoin:round; fill:none}
+.lg-header .lg-action {min-height:43px; padding:0 20px; font-size:.92rem}
+@media(hover:hover) {
+  .lg-action:hover {transform:translateY(-3px); box-shadow:0 5px 32px #08e9db31}
+  .lg-action.outline:hover {background:#0d3247}
+}
+.lg-hero {position:relative; isolation:isolate; background:radial-gradient(ellipse 48% 72% at 73% 48%,#055eac55,transparent),linear-gradient(120deg,#03111f 12%,#041a30 94%)}
+.lg-hero::before {content:""; position:absolute; z-index:-1; inset:0; background:linear-gradient(90deg,#4aaaff15 1px,transparent 1px),linear-gradient(#4aaaff15 1px,transparent 1px); background-size:56px 56px; mask-image:radial-gradient(ellipse 56% 78% at 75% 50%,black,transparent)}
+.lg-stage {display:grid; grid-template-columns:46% 54%; align-items:center; min-height:clamp(570px,46vw,694px); padding-block:clamp(36px,3.3vw,56px)}
+.lg-copy {position:relative; z-index:1; animation:lg-in .75s ease-out}
+.eyeline {display:flex; align-items:center; gap:12px; color:var(--aqua); font-size:clamp(.71rem,.92vw,.81rem); font-weight:700; letter-spacing:.14em; text-transform:uppercase}
+.eyeline::before {content:""; width:34px; height:2px; background:var(--aqua); box-shadow:0 0 14px #24efd96e}
+.lg-copy h1 {font-size:clamp(3rem,5.6vw,4.86rem); line-height:1.025; letter-spacing:-.055em; margin:25px 0; font-weight:700}
+.lg-copy h1 span {background:linear-gradient(104deg,#4398ff 0%,#19d7fb 48%,#27f3d5 95%); color:transparent; background-clip:text; -webkit-background-clip:text; padding-bottom:.1em}
+.lg-copy p {font-size:clamp(1.05rem,1.4vw,1.23rem); line-height:1.58; letter-spacing:.002em; color:#bdd1e5; max-width:44ch}
+.lg-buttons {gap:14px; margin-top:32px; flex-wrap:wrap}
+.orbit-area {min-width:0}
+.lg-strip {border-block:1px solid var(--rule); background:#06192b}
+.lg-strip ul {display:flex; align-items:center; justify-content:space-between; list-style:none; padding:30px 0; margin-block:0}
+.lg-strip li {display:flex; gap:12px; align-items:center; justify-content:center; font-size:clamp(.86rem,1.16vw,1rem); font-weight:600; color:#cbdeef}
+.lg-strip li+li {border-left:1px solid #294359; padding-left:clamp(16px,2.6vw,40px)}
+.lg-strip svg {width:24px; height:24px; stroke:var(--cyan); fill:none; stroke-width:1.55; stroke-linecap:round; stroke-linejoin:round}
+#proceso {padding-block:clamp(64px,8vw,116px)}
+#proceso h2 {margin:.4em 0}
+#proceso ol {list-style:none; display:grid; grid-template-columns:repeat(5,1fr); margin:48px 0 96px; padding:0}
+#proceso li {padding-right:20px; border-top:1px solid #25556b}
+#proceso li span {display:inline-block; transform:translateY(-50%); font:600 .9rem monospace; color:var(--aqua); background:var(--night); padding-right:14px}
+#proceso h3 {font-size:1.3rem; margin:16px 0 10px}
+#proceso p {color:var(--muted); line-height:1.65; max-width:64ch}
+.questions {display:grid; grid-template-columns:40% 1fr; gap:6%; border-top:1px solid var(--rule); padding-top:64px}
+.questions details {border-bottom:1px solid var(--rule)}
+.questions summary {cursor:pointer; display:flex; align-items:center; justify-content:space-between; padding:20px 0; font-size:1.13rem; font-weight:600; gap:14px}
+.questions summary::-webkit-details-marker {display:none}
+.questions summary::after {content:'+'; color:var(--cyan); font-size:1.6rem; font-weight:400}
+.questions details[open] summary::after {content:'−'}
+.questions p {padding:0 24px 22px 0}
+.lg-arrival {animation:lg-in .6s ease-out}
+@keyframes lg-in {from {opacity:0; transform:translateY(14px)}}
+@media(max-width:1160px) {
+  .lg-buttons .lg-action {padding:0 13px; gap:7px; font-size:.875rem}
+  .lg-strip li {gap:8px}
+  .lg-strip li+li {padding-left:12px}
+}
+@media(max-width:900px) {
+  .lg-row {min-height:68px; flex-wrap:wrap}
+  .lg-header:not(.enhanced) {position:relative}
+  #lg-nav {width:100%; order:5; gap:0; flex-wrap:wrap; justify-content:space-between}
+  .enhanced #lg-nav {position:absolute; top:100%; left:0; background:#051a2c; padding:8px 5% 20px; display:grid; box-shadow:0 20px 30px #0005; max-height:75vh; overflow:auto}
+  .enhanced #lg-nav a {font-size:1rem; border-top:1px solid var(--rule); padding:16px 0}
+  .lg-actions {margin-left:auto}
+  .lg-toggle {order:4; width:44px; height:44px; border:1px solid #28445b; background:#071d30; border-radius:10px; display:grid; place-content:center; gap:6px; cursor:pointer}
+  .lg-toggle span {height:2px; width:20px; background:white; transition:transform .2s}
+  .lg-toggle[aria-expanded=true] span:first-child {transform:translateY(4px) rotate(45deg)}
+  .lg-toggle[aria-expanded=true] span:last-child {transform:translateY(-4px) rotate(-45deg)}
+  .lg-stage {grid-template-columns:minmax(0,1fr); padding:52px 0 32px; gap:22px}
+  .lg-copy {text-align:center}
+  .lg-copy h1 {font-size:clamp(2.5rem,9.4vw,4.6rem)}
+  .lg-copy p {margin-inline:auto}
+  .lg-copy .eyeline,.lg-buttons {justify-content:center}
+  .orbit-area {width:100%; max-width:610px; margin:auto}
+  .lg-strip ul {display:grid; grid-template-columns:repeat(3,1fr); gap:24px 0}
+  .lg-strip li+li {padding-left:0}
+  .lg-strip li:nth-child(4) {border:0}
+  #proceso ol {grid-template-columns:1fr; margin:32px 0 54px}
+  #proceso li {border:0; border-left:1px solid #275971; padding:0 0 30px 36px}
+  #proceso li span {position:absolute; transform:translateX(-46px); padding:4px 0}
+  #proceso h3 {margin:0 0 8px}
+  .questions {grid-template-columns:auto; gap:18px}
+}
+@media(max-width:600px) {
+  .lg-brand {font-size:1.22rem; gap:5px}
+  .lg-brand img {width:36px; height:36px}
+  .lg-row {gap:6px; min-height:64px}
+  .lg-actions .lg-action {display:none}
+  .lg-lang a {padding:15px 6px}
+  .lg-lang a+a::before {margin-right:12px}
+  .lg-stage {padding:38px 0 20px; gap:14px}
+  .lg-copy .eyeline {font-size:.66rem; letter-spacing:.11em}
+  .lg-copy .eyeline::before {width:22px}
+  .lg-copy h1 {font-size:11.7vw; margin:18px 0}
+  .lg-copy p {font-size:1rem; line-height:1.48}
+  .lg-buttons {gap:8px; margin-top:21px}
+  .lg-buttons .lg-action {padding:0 10px; font-size:.82rem; min-height:47px; gap:5px}
+  .lg-buttons svg {width:15px}
+  .lg-strip ul {grid-template-columns:repeat(2,1fr); gap:18px 0; padding-block:20px}
+  .lg-strip li,.lg-strip li+li {border:0; justify-content:flex-start; font-size:.8rem}
+  .lg-strip svg {width:20px; height:20px}
+}
+@media(max-width:375px) {
+  .lg-buttons .lg-action {font-size:.78rem; padding:0 7px}
+  .lg-buttons .lg-action span,.lg-buttons svg {display:none}
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {animation:none!important; transition:none!important; scroll-behavior:auto!important}
+}
+/* Draw the diagonal arrow with CSS so every platform displays it. */
+.lg-arrow {display:inline-block;position:relative;flex:none;width:11px;height:11px;border-right:1.7px solid currentColor;border-top:1.7px solid currentColor;margin:0 2px}
+.lg-arrow::after {content:"";position:absolute;right:-.6px;top:-.6px;transform-origin:100% 0;transform:rotate(-45deg);width:14px;height:1.7px;background:currentColor}
+.lg-foot img {border-radius:10px}
+@media(min-width:901px) and (max-width:1024px) {
+ .lg-buttons {gap:8px}
+ .lg-buttons .lg-action {font-size:.82rem;padding-inline:10px}
+ .lg-buttons .lg-arrow {display:none}
+}
+@media(max-width:375px) {
+ .lg-buttons .lg-action {padding-inline:6px}
+}
