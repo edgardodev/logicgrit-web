@@ -190,8 +190,6 @@ a,button {touch-action:manipulation}
 .orb-controls {display:flex;gap:5px;flex:none}
 .orb-controls button {border-radius:50%;width:37px;height:37px;padding:0;background:#062039; border-color:#2c5776}
 .orb-controls button svg {width:17px;height:17px;stroke:white}
-.orb-controls button[data-play] svg {stroke:none;fill:var(--aqua)}
-.orb-demo:not(.orb-playing) .orb-pause,.orb-playing .orb-play {display:none}
 .orb-demo:not(.orb-running) .orb-stage *,.orb-demo:not(.orb-running) .orb-stage *::after,.orb-demo:not(.orb-running) .orb-stage *::before {animation-play-state:paused}
 @container (max-width:560px) {
  .orb-foot {width:100%;min-height:100px}

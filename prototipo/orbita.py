@@ -67,7 +67,7 @@ def _world():
 
 def render(lang):
     e = int(lang == 'en')
-    title,simulation,play,pause,previous,forward = (('Órbita Operativa','Simulación','Reproducir animación','Pausar animación','Paso anterior','Paso siguiente'), ('Operational Orbit','Simulation','Play animation','Pause animation','Previous step','Next step'))[e]
+    title,simulation,previous,forward = (('Órbita Operativa','Simulación','Paso anterior','Paso siguiente'), ('Operational Orbit','Simulation','Previous step','Next step'))[e]
     buttons=[]
     copy=[]
     for i,row in enumerate(NODES):
@@ -85,7 +85,6 @@ def render(lang):
            <ol id="orb-status" aria-live="off">{''.join(copy)}</ol></div>
            <div class="orb-controls" hidden>
              <button type="button" aria-label="{previous}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-             <button type="button" data-play="{play}" data-pause="{pause}" aria-label="{play}"><svg aria-hidden="true" viewBox="0 0 24 24"><path class="orb-play" d="M6 4l13 8-13 8Z"/><path class="orb-pause" d="M6 4h4v16H6ZM14 4h4v16h-4Z"/></svg></button>
              <button type="button" aria-label="{forward}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
            </div>
        </div>

@@ -69,10 +69,10 @@
   const status = orbit.querySelector('#orb-status');
   const steps = [...status.children];
   const controls = orbit.querySelector('.orb-controls');
-  const [prev, play, next] = controls.querySelectorAll('button');
+  const [prev, next] = controls.querySelectorAll('button');
   const count = orbit.querySelector('.orb-count');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  let step = 0, playing = !reduce.matches, visible = true, interval;
+  let step = 0, visible = true, interval;
 
   function select(index) {
     step = (index + nodes.length) % nodes.length;
@@ -85,17 +85,15 @@
   }
   function syncPlayback() {
     clearInterval(interval);
-    const active = playing && !document.hidden && visible;
-    play.setAttribute('aria-label', playing ? play.dataset.pause : play.dataset.play);
-    orbit.classList.toggle('orb-playing', playing);
+    const active = !reduce.matches && !document.hidden && visible;
     orbit.classList.toggle('orb-running', active);
-    status.setAttribute('aria-live', playing ? 'off' : 'polite');
+    status.setAttribute('aria-live', reduce.matches ? 'polite' : 'off');
     if (active) interval = setInterval(() => select(step + 1), 4200);
   }
   function manual(index) {
-    playing = false;
-    syncPlayback();
     select(index);
+    // Give the selected message a full interval without restarting the animation.
+    syncPlayback();
   }
   nodes.forEach((node, index) => {
     node.disabled = false;
@@ -108,15 +106,9 @@
       nodes[step].focus();
     });
   });
-  play.addEventListener('click', () => {
-    playing = !playing;
-    syncPlayback();
-  });
   prev.addEventListener('click', () => manual(step - 1));
   next.addEventListener('click', () => manual(step + 1));
-  reduce.addEventListener('change', () => {
-    if (reduce.matches) manual(step);
-  });
+  reduce.addEventListener('change', syncPlayback);
   document.addEventListener('visibilitychange', syncPlayback);
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => {
