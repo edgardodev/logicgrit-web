@@ -140,7 +140,6 @@
   if (!shell) return;
   const root = shell.querySelector('.lab-console');
   const player = shell.querySelector('.lab-player');
-  const play = player.querySelector('.lab-play');
   const seek = [...player.querySelectorAll('.lab-seek button')];
   const live = shell.querySelector('.lab-announcement');
   const menu = document.createElement('div');
@@ -153,6 +152,12 @@
   menu.setAttribute('aria-label', label);
   picker.setAttribute('aria-label', label);
   picker.className = 'lab-picker';
+  // Display the active case without consuming its option. Picking it again
+  // must fire change on mobile, including the initially displayed case.
+  const currentLabel = new Option('', '');
+  currentLabel.hidden = true;
+  currentLabel.disabled = true;
+  picker.add(currentLabel);
 
   // Preserve native details for non-scripted browsers. Reuse their content here.
   const cases = [...root.querySelectorAll('.lab-case')].map(item => {
@@ -176,11 +181,10 @@
     const values = [...panel.querySelectorAll('[data-other]')];
     const original = values.map(field => field.textContent);
     variants.forEach((option, i) => option.addEventListener('click', () => {
-      if (option.getAttribute('aria-pressed') === 'true') return;
       variants.forEach(el => el.setAttribute('aria-pressed', String(el === option)));
       fields.forEach((el, j) => { el.textContent = messages[i][j]; });
       values.forEach((el, j) => { el.textContent = i ? el.dataset.other : original[j]; });
-      reset();
+      restart();
     }));
     options.hidden = false;
     button.addEventListener('click', () => choose(panel.id));
@@ -192,70 +196,61 @@
   player.hidden = false;
 
   const duration = 3200;
-  let current, step = 0, playAction = 'start', timer, startedAt, left = duration;
-  function render() {
-    play.querySelector('span').textContent = play.dataset[playAction];
-    shell.dataset.playing = String(playAction === 'pause');
+  let current, timer, step = 0, automatic = false, visible = true;
+
+  function schedule() {
+    clearTimeout(timer);
+    const playing = automatic && visible && !document.hidden;
+    shell.dataset.playing = String(playing);
+    if (playing) timer = setTimeout(() => showStep(step + 1, true), duration);
+  }
+
+  function showStep(index, run = false) {
+    step = index;
+    const done = step === current.stations.length - 1;
+    automatic = run && !done;
     current.stations.forEach((el, i) => {
-      const waiting = i > step && ['pause', 'resume'].includes(playAction);
-      el.classList.toggle('lab-waiting', waiting);
+      el.classList.toggle('lab-waiting', automatic && i > step);
       el.classList.toggle('lab-lit', i <= step);
       el.classList.toggle('lab-active', i === step);
       el.classList.toggle('lab-past', i < step);
       seek[i].setAttribute('aria-pressed', String(i === step));
     });
-    current.panel.classList.toggle('lab-done', step === 2);
+    current.panel.classList.toggle('lab-done', done);
     live.textContent = current.button.textContent + '. ' + current.descriptions[step].textContent
-      + (step === 2 ? ' ' + current.panel.querySelector('.lab-benefit').textContent : '');
+      + (done ? ' ' + current.panel.querySelector('.lab-benefit').textContent : '');
+    schedule();
   }
-  function reset(index = 0) {
-    clearTimeout(timer);
-    step = index;
-    left = duration;
-    playAction = step === 2 ? 'end' : step === 1 ? 'resume' : 'start';
-    render();
+
+  function restart() {
+    showStep(0, true);
   }
-  function choose(id) {
+
+  function choose(id, run = true) {
     current = cases.find(entry => entry.panel.id === id) || cases[0];
+    currentLabel.text = current.button.textContent;
     picker.value = current.panel.id;
     cases.forEach(entry => {
       entry.panel.hidden = entry !== current;
       entry.button.setAttribute('aria-pressed', String(entry === current));
     });
-    reset();
+    showStep(0, run);
   }
-  function advance() {
-    clearTimeout(timer);
-    startedAt = performance.now();
-    playAction = 'pause';
-    render();
-    timer = setTimeout(() => {
-      reset(step + 1);
-      if (step < 2) advance();
-    }, left);
-  }
-  function pause() {
-    if (playAction !== 'pause') return;
-    clearTimeout(timer);
-    left = Math.max(0, left - (performance.now() - startedAt));
-    playAction = 'resume';
-    render();
-  }
-  play.addEventListener('click', () => {
-    if (playAction === 'pause') return pause();
-    if (playAction === 'end') reset();
-    advance();
+
+  player.querySelector('.lab-repeat').addEventListener('click', restart);
+  seek.forEach((button, i) => button.addEventListener('click', () => showStep(i)));
+  picker.addEventListener('pointerdown', () => { picker.selectedIndex = 0; });
+  picker.addEventListener('keydown', event => {
+    picker.value = current.panel.id;
+    if (event.key === 'Enter' || event.key === ' ') picker.selectedIndex = 0;
   });
-  player.querySelector('.lab-repeat').addEventListener('click', () => {
-    reset();
-    advance();
-  });
-  seek.forEach((button, i) => button.addEventListener('click', () => reset(i)));
+  picker.addEventListener('blur', () => { picker.value = current.panel.id; });
   picker.addEventListener('change', () => choose(picker.value));
-  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+  document.addEventListener('visibilitychange', schedule);
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) pause();
+      visible = entry.isIntersecting;
+      schedule();
     }).observe(shell);
   }
   function openExample() {
@@ -265,7 +260,7 @@
       shell.scrollIntoView({block:'start'});
     }
   }
-  choose(cases[0].panel.id);
+  choose(cases[0].panel.id, false);
   // The same service link may be used again after exploring another case.
   document.querySelectorAll('a[href^="#demo-"]').forEach(link => {
     link.addEventListener('click', event => {
