@@ -50,7 +50,7 @@ doc=f'''<!DOCTYPE html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src {digest(css)} {digest(legal)}; script-src {digest(js)}; form-action 'none'; base-uri 'none'">
-<title>LogicGrit · Fase 2</title>
+<title>LogicGrit · Software</title>
 <style id="normal" media="not all">{css}</style>
 <style id="legal" media="not all">{legal}</style>
 </head><body><noscript>Esta copia portátil requiere JavaScript. Las versiones del ZIP también incluyen contenido sin JavaScript. / Enable JavaScript for the portable edition.</noscript>

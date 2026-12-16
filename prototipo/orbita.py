@@ -67,7 +67,7 @@ def _world():
 
 def render(lang):
     e = int(lang == 'en')
-    title,simulation,previous,forward = (('Órbita Operativa','Simulación','Paso anterior','Paso siguiente'), ('Operational Orbit','Simulation','Previous step','Next step'))[e]
+    title,simulation,previous,forward = (('Órbita Operativa','Flujo','Paso anterior','Paso siguiente'), ('Operational Orbit','Workflow','Previous step','Next step'))[e]
     buttons=[]
     copy=[]
     for i,row in enumerate(NODES):

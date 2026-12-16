@@ -56,9 +56,9 @@ _ICONS = [
 def render(lang):
     es = lang == 'es'
     title, accent, intro, before, after, labels, cta, reset, advance = (
-        ('Del trabajo manual', 'al flujo conectado.', 'Elige un proceso y recorre el ejemplo paso a paso. Son datos ficticios. Nada se envía a sistemas externos.', 'Antes', 'Después', ('Entrada', 'Proceso', 'Resultado'), 'Solicitar una demostración', 'Volver al inicio', 'Siguiente paso')
+        ('Del trabajo manual', 'al flujo conectado.', 'Elige un proceso y compara cómo cambia el resultado en cada situación.', 'Antes', 'Después', ('Entrada', 'Proceso', 'Resultado'), 'Solicitar una demostración', 'Volver al inicio', 'Siguiente paso')
         if es else
-        ('From manual work', 'to connected workflows.', 'Choose a process and explore each step. The data is fictional. Nothing is sent to external systems.', 'Before', 'After', ('Input', 'Process', 'Result'), 'Request a demo', 'Start over', 'Next step'))
+        ('From manual work', 'to connected workflows.', 'Choose a process and compare how the outcome changes in each scenario.', 'Before', 'After', ('Input', 'Process', 'Result'), 'Request a demo', 'Start over', 'Next step'))
     cases = []
     for i, case in enumerate(_CASES[lang]):
         name, sector, problem, *steps, result = map(escape, case)
