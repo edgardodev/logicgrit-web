@@ -1,7 +1,7 @@
 """Local-only bilingual contact prototype."""
 
 
-def render(lang):
+def render(lang, form=None):
     def t(es, en):
         return es if lang == "es" else en
 
@@ -27,27 +27,7 @@ def render(lang):
         ("agency", "Desarrollo para agencias", "White label development"),
     ])
     privacy = f'<a href="../politica-de-privacidad/">{t("Política de privacidad", "Privacy policy (ES)")}</a>'
-    return f"""
-<section id="contacto" aria-labelledby="lg-contact-title">
-  <div class="wrap lg-contact-grid">
-    <div>
-      <div class="lg-contact-label">{t('Contacto', 'Contact')}</div>
-      <h2 id="lg-contact-title">{t('¿Qué vamos a construir', 'What will we build')} <span>{t('juntos?', 'together?')}</span></h2>
-      <p>{t('Cuéntanos qué quieres mejorar en tu negocio. Escríbenos por correo o WhatsApp.', 'Tell us what you want to improve in your business. Reach us by email or WhatsApp.')}</p>
-      <div class="lg-direct">
-        <a href="mailto:contacto@logicgrit.com" aria-label="{t('Enviar un correo a LogicGrit','Email LogicGrit')}">
-          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>
-          {t('Correo', 'Email')}
-        </a>
-        <a href="https://wa.me/573104620827" target="_blank" rel="noopener noreferrer" aria-label="{t('Hablar con LogicGrit por WhatsApp','Chat with LogicGrit on WhatsApp')}">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path
-          d="M20.52 3.48A11.82 11.82 0 0 0 12.07 0C5.47 0 .1 5.37.1 11.97c0 2.11.55 4.17 1.6 5.98L0 24l6.2-1.62a11.96 11.96 0 0 0 5.86 1.49h.01c6.6 0 11.97-5.37 11.97-11.97 0-3.2-1.25-6.2-3.52-8.42ZM12.07 21.85h-.01a9.89 9.89 0 0 1-5.03-1.38l-.36-.21-3.68.96.98-3.59-.23-.37a9.9 9.9 0 1 1 8.33 4.59Zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.38-1.47a8.9 8.9 0 0 1-1.65-2.05c-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.8.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.11 3.22 5.11 4.52.71.31 1.27.49 1.71.63.72.23 1.37.2 1.89.12.58-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.13-.27-.2-.57-.35Z" />
-      </svg> WhatsApp
-        </a>
-      </div>
-    </div>
-    <div class="lg-inquiry" role="form" aria-labelledby="lg-sim" aria-describedby="lg-sim-note">
+    inquiry = form if form is not None else f"""    <div class="lg-inquiry" role="form" aria-labelledby="lg-sim" aria-describedby="lg-sim-note">
       <strong id="lg-sim">{t('Prepara tu consulta', 'Prepare your inquiry')}</strong>
       <small id="lg-sim-note">{t('Crea un resumen para compartir por el canal que prefieras. * Campo obligatorio.', 'Create a summary to share through your preferred channel. * Required field.')}</small>
       <label>{t('Quiero', 'I want to')}<select name="interest">{intents}</select></label>
@@ -77,7 +57,28 @@ def render(lang):
       <noscript class="lg-full">{t('Activa JavaScript para generar el resumen.', 'Enable JavaScript to create your summary.')}</noscript>
       <textarea class="lg-full lg-summary" aria-label="{t('Resumen de tu consulta','Inquiry summary')}" readonly hidden rows="7"></textarea>
       <div class="lg-full" role="status" data-valid="{t('Copia este resumen y compártelo por correo o WhatsApp.', 'Copy this summary and share it by email or WhatsApp.')}"></div>
+    </div>"""
+    return f"""
+<section id="contacto" aria-labelledby="lg-contact-title">
+  <div class="wrap lg-contact-grid">
+    <div>
+      <div class="lg-contact-label">{t('Contacto', 'Contact')}</div>
+      <h2 id="lg-contact-title">{t('¿Qué vamos a construir', 'What will we build')} <span>{t('juntos?', 'together?')}</span></h2>
+      <p>{t('Cuéntanos qué quieres mejorar en tu negocio. Escríbenos por correo o WhatsApp.', 'Tell us what you want to improve in your business. Reach us by email or WhatsApp.')}</p>
+      <div class="lg-direct">
+        <a href="mailto:contacto@logicgrit.com" aria-label="{t('Enviar un correo a LogicGrit','Email LogicGrit')}">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>
+          {t('Correo', 'Email')}
+        </a>
+        <a href="https://wa.me/573104620827" target="_blank" rel="noopener noreferrer" aria-label="{t('Hablar con LogicGrit por WhatsApp','Chat with LogicGrit on WhatsApp')}">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M20.52 3.48A11.82 11.82 0 0 0 12.07 0C5.47 0 .1 5.37.1 11.97c0 2.11.55 4.17 1.6 5.98L0 24l6.2-1.62a11.96 11.96 0 0 0 5.86 1.49h.01c6.6 0 11.97-5.37 11.97-11.97 0-3.2-1.25-6.2-3.52-8.42ZM12.07 21.85h-.01a9.89 9.89 0 0 1-5.03-1.38l-.36-.21-3.68.96.98-3.59-.23-.37a9.9 9.9 0 1 1 8.33 4.59Zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.38-1.47a8.9 8.9 0 0 1-1.65-2.05c-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.8.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.11 3.22 5.11 4.52.71.31 1.27.49 1.71.63.72.23 1.37.2 1.89.12.58-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.13-.27-.2-.57-.35Z" />
+      </svg> WhatsApp
+        </a>
+      </div>
     </div>
+{inquiry}
   </div>
 </section>
 <footer class="lg-foot">

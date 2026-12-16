@@ -1,0 +1,160 @@
+"""Localized commercial copy. The same key drives URLs, alternate links and the form."""
+from typing import NamedTuple
+
+
+class Page(NamedTuple):
+    slug: str
+    title: str
+    description: str
+    headline: str
+    problem: str
+    steps: tuple
+    question: str
+    answer: str
+
+
+PAGES = {
+'software': (
+    Page('software-a-medida', 'Desarrollo de software a medida',
+         'Creamos aplicaciones internas y portales con permisos, aprobaciones e historial para coordinar operaciones dispersas entre hojas de cálculo.',
+         'Una aplicación para tu forma de trabajar',
+         'Cuando una orden cambia de manos, localizar la versión correcta puede llevar más tiempo que aprobarla. Diseñamos un espacio de trabajo donde cada decisión queda asociada a la orden.',
+         (('Recibir la solicitud', 'El técnico registra el equipo, el problema y la prioridad desde el celular.'),
+          ('Asignar la decisión', 'El responsable revisa la orden y el presupuesto con permisos adecuados a su cargo.'),
+          ('Consultar el historial', 'Operaciones puede reconstruir quién tomó cada decisión y qué tarea falta.')),
+         '¿Qué pasa con los datos de mis hojas actuales?', 'Revisamos duplicados y formatos, probamos una muestra y acordamos cómo comprobar la migración antes de sustituir una hoja.'),
+    Page('custom-software-development', 'Custom software development for businesses',
+         'Build internal tools and customer portals with approvals, role-based access and a shared work history. Start with one operational process.',
+         'Software that fits the way you work',
+         'When a work order changes hands, finding the right version can take longer than approving it. We build a shared workspace that keeps decisions attached to the order.',
+         (('Capture the request', 'A technician records the machine, issue and priority from a phone.'),
+          ('Route the approval', 'The owner reviews the work and budget with access appropriate to their role.'),
+          ('Trace the decision', 'Operations can see who approved the work and which tasks remain open.')),
+         'Can we keep our spreadsheet history?', 'We check formats and duplicates, run a sample import and agree on reconciliation checks before retiring a spreadsheet.')),
+'automation': (
+    Page('automatizacion-empresarial', 'Automatización de procesos empresariales',
+         'Conecta ventas, compras y operaciones. Automatizamos tareas repetitivas y dejamos las excepciones en manos del equipo responsable.',
+         'Que cada solicitud tenga un siguiente paso',
+         'Un pedido llega por correo, alguien copia los datos y otra persona consulta inventario. Si nadie avisa del cambio, la venta se queda esperando.',
+         (('Entender el recorrido', 'Seguimos un pedido real desde la entrada hasta el despacho y localizamos dónde se transcribe información.'),
+          ('Aplicar tus reglas', 'El flujo consulta existencias, reserva unidades y pide revisión si falta producto.'),
+          ('Comprobar el cambio', 'Comparamos tiempos de gestión y correcciones antes y después del piloto para decidir qué ampliar.')),
+         '¿Por qué proceso conviene empezar?', 'Prioriza una tarea frecuente con reglas claras y una persona que pueda validar las excepciones. La gestión de pedidos suele ser un buen punto de partida.'),
+    Page('business-process-automation', 'Business process automation services',
+         'Connect sales, purchasing and operations. Automate repetitive order handling and route exceptions to the people who can resolve them.',
+         'Give every request a next step',
+         'An order arrives by email. One person copies the details and another checks stock. If the handoff is missed, the sale waits.',
+         (('Map the handoff', 'We follow an order from inbox to dispatch to find repeated data entry.'),
+          ('Apply your rules', 'The workflow checks stock, reserves units and requests a review when quantities fall short.'),
+          ('Evaluate the pilot', 'Compare handling times and corrections before and after the pilot to decide what to expand.')),
+         'Which process should we automate first?', 'Choose a frequent task with clear rules and someone who can review exceptions. Order processing is often a good place to start.')),
+'n8n': (
+    Page('automatizacion-con-n8n', 'Automatización e integraciones con n8n',
+         'Diseñamos flujos de n8n para conectar formularios, CRM y correo con validación, control de duplicados, alertas y reintentos.',
+         'Conecta tus herramientas con n8n',
+         'Una consulta puede perderse si el sistema de ventas no está disponible. Con n8n coordinamos el registro y la entrega para que una interrupción tenga seguimiento.',
+         (('Validar la entrada', 'El flujo comprueba los datos y utiliza una referencia única para reconocer reenvíos.'),
+          ('Guardar antes de continuar', 'La solicitud queda registrada en almacenamiento persistente antes de intentar la sincronización.'),
+          ('Recuperar pendientes', 'Si falla el destino, se reintenta con límites y se avisa a una persona cuando hace falta intervenir.')),
+         '¿Se puede trabajar con una instalación de n8n existente?', 'Revisamos la versión, los permisos y la capacidad de ejecución. Probamos el flujo con datos de ejemplo antes de solicitar acceso a sistemas operativos.'),
+    Page('n8n-automation', 'n8n workflow automation and integrations',
+         'Connect forms, CRM and email with reliable n8n workflows. Plan validation, duplicate handling, retries and alerts for failed deliveries.',
+         'Connect your tools with n8n',
+         'An inquiry can go missing while your sales system is unavailable. We design n8n workflows that keep a record of the request and track delivery.',
+         (('Validate incoming data', 'The workflow checks required fields and uses a unique reference to recognize retries.'),
+          ('Store the inquiry', 'The request is saved to persistent storage before the first CRM attempt.'),
+          ('Recover missed deliveries', 'Bounded retries handle temporary failures. A team member gets an alert if intervention is needed.')),
+         'Can you use our existing n8n installation?', 'We review the version, permissions and execution capacity. We test with sample data before requesting production access.')),
+'ai': (
+    Page('inteligencia-artificial-empresas', 'Inteligencia artificial aplicada a empresas',
+         'Clasifica solicitudes y revisa documentos con IA. Diseñamos controles para que tu equipo valide discrepancias y decisiones sensibles.',
+         'Encuentra lo que necesita revisión',
+         'Leer cada factura completa para descubrir una diferencia de dos unidades consume tiempo y atención. La IA puede extraer los datos y dirigir la revisión.',
+         (('Elegir los campos', 'Definimos qué referencias, cantidades e importes necesita contabilidad.'),
+          ('Contrastar documentos', 'Comparamos los campos de la factura con la orden y señalamos valores dudosos.'),
+          ('Conservar el control', 'Una persona revisa los casos ambiguos y autoriza el pago según las reglas de tu empresa.')),
+         '¿Cómo se comprueba la calidad?', 'Usamos muestras autorizadas, comparamos las extracciones con una revisión humana y acordamos qué errores requieren intervención.'),
+    Page('applied-ai-services', 'Applied AI and document processing services',
+         'Classify inquiries and review documents with AI. Keep staff in control of discrepancies and sensitive decisions through clear review rules.',
+         'Find the items that need a closer look',
+         'Reading an entire invoice to spot a two-unit discrepancy takes time and attention. AI can extract the important details and focus the review.',
+         (('Choose the fields', 'We identify the references, quantities and amounts that accounting needs.'),
+          ('Compare documents', 'The workflow checks invoice fields against purchase orders and flags uncertain values.'),
+          ('Keep people in control', 'A reviewer resolves ambiguous cases and authorizes payments under your rules.')),
+         'How do you check accuracy?', 'We use approved samples, compare extractions with human review and agree which errors must trigger intervention.')),
+'web': (
+    Page('desarrollo-web-saas', 'Desarrollo web y plataformas SaaS',
+         'Diseñamos sitios comerciales, tiendas y productos SaaS con áreas privadas para que tus clientes consulten disponibilidad y gestionen pedidos.',
+         'De la primera visita al pedido',
+         'Si un comprador necesita llamar para conocer existencias o consultar un envío, tu equipo acaba respondiendo las mismas preguntas cada día.',
+         (('Facilitar la elección', 'Estructuramos el catálogo y las páginas comerciales para explicar cada oferta desde el celular.'),
+          ('Habilitar cuentas', 'El cliente consulta pedidos y documentos en su área privada. En un SaaS separamos los datos de cada organización.'),
+          ('Conectar la operación', 'El portal consulta inventario y entregas para que el cliente pueda seguir su compra.')),
+         '¿Es posible lanzar el portal por etapas?', 'Podemos empezar con consulta de pedidos, validar el acceso con un grupo pequeño e incorporar nuevas funciones según el uso observado.'),
+    Page('web-and-saas-development', 'Web and SaaS development services',
+         'Build commercial websites, online stores and SaaS products with secure customer areas for stock checks, account access and order tracking.',
+         'From the first visit to order tracking',
+         'When buyers have to call for stock levels or delivery updates, your team answers the same questions every day.',
+         (('Make selection easy', 'We structure product listings and landing pages around decisions buyers make on mobile.'),
+          ('Provide account access', 'Customers can view their orders and documents privately. SaaS workspaces keep each organization’s data separate.'),
+          ('Connect operations', 'The portal checks inventory and delivery records so buyers can follow their purchase.')),
+         'Can we launch the portal in stages?', 'Start with order lookup, test access with a small group and add features as you learn how customers use the portal.')),
+'crm': (
+    Page('integraciones-crm-api', 'Integraciones CRM y API para empresas',
+         'Integramos tu CRM con tiendas, facturación y logística mediante API para mantener pedidos y fichas de clientes al día sin duplicar registros.',
+         'Una venta, la misma información en cada equipo',
+         'Cuando ventas confirma un trato por correo, logística puede trabajar con una dirección anterior. Conectamos los sistemas que necesitan compartir el pedido.',
+         (('Definir el dato de referencia', 'Acordamos qué herramienta mantiene la dirección, el precio y el estado de cada envío.'),
+          ('Conectar por API', 'Cada cambio autorizado actualiza los campos necesarios en el sistema de destino.'),
+          ('Evitar duplicados', 'Una referencia de entrega permite reconocer un aviso repetido y revisar discrepancias.')),
+         '¿Y si una herramienta no tiene API?', 'Estudiamos las exportaciones disponibles, su frecuencia y los permisos del proveedor antes de proponer una alternativa.'),
+    Page('crm-api-integration', 'CRM and API integration services',
+         'Integrate your CRM with e-commerce, billing and logistics systems. Keep customer records and order status current without duplicate entry.',
+         'Keep sales and operations on the same order',
+         'When sales confirms a deal by email, logistics may still have an old shipping address. We connect the systems that need to share the order.',
+         (('Assign data ownership', 'Agree which tool owns the address, price and shipment status.'),
+          ('Connect through APIs', 'Authorized changes update the necessary fields in the receiving system.'),
+          ('Handle duplicates', 'A delivery reference identifies repeated notifications and makes discrepancies easier to review.')),
+         'What if one tool has no API?', 'We look at supported exports, update frequency and provider permissions before proposing an alternative.')),
+'support': (
+    Page('infraestructura-tecnologica', 'Infraestructura tecnológica y soporte',
+         'Prepara tus aplicaciones para incidentes con monitoreo, copias de seguridad, pruebas de restauración y procedimientos de recuperación.',
+         'Prepara la recuperación antes de una interrupción',
+         'Tener una copia de seguridad aporta poco si nadie ha probado cómo recuperarla. Definimos prioridades con quienes dependen de cada aplicación.',
+         (('Identificar dependencias', 'Registramos servicios críticos, responsables y el orden en que deben volver a funcionar.'),
+          ('Detectar incidencias', 'Configuramos controles de disponibilidad y alertas con una ruta de atención acordada.'),
+          ('Ensayar la recuperación', 'Restauramos una copia en un entorno aislado y documentamos los pasos y tiempos observados.')),
+         '¿Incluye atención fuera de horario?', 'La cobertura y los tiempos de respuesta se acuerdan según la criticidad de cada servicio y la disponibilidad del equipo.'),
+    Page('it-infrastructure-support', 'IT infrastructure and recovery services',
+         'Prepare applications for outages with monitoring, backups, restore tests and a documented recovery plan tailored to your operations.',
+         'Plan for recovery before an outage',
+         'A backup offers little reassurance until someone has tested a restore. We set recovery priorities with the people who depend on each application.',
+         (('Identify dependencies', 'List critical services, owners and the sequence in which systems must return.'),
+          ('Detect incidents', 'Set availability checks and alerts with an agreed escalation path.'),
+          ('Rehearse recovery', 'Restore a copy in isolation and document the steps and observed recovery times.')),
+         'Do you provide after-hours support?', 'Coverage and response times are agreed based on service criticality and team availability.')),
+'agency': (
+    Page('desarrollo-marca-blanca', 'Desarrollo de software de marca blanca',
+         'Colaboramos con agencias de España y otros mercados en proyectos de software bajo su marca. Acordamos alcance, horarios, entregas y documentación.',
+         'Tu agencia mantiene la relación con el cliente',
+         'Un contrato nuevo puede exigir capacidad técnica adicional. Trabajamos bajo tu marca y acordamos quién se comunica con el cliente en cada etapa.',
+         (('Delimitar responsabilidades', 'Definimos alcance, confidencialidad, propiedad del código y criterios de aceptación.'),
+          ('Coordinar horarios', 'Acordamos ventanas de revisión entre Colombia, España y otros mercados europeos y documentamos decisiones para el siguiente turno.'),
+          ('Transferir el proyecto', 'Tu equipo recibe código, pruebas y documentación para continuar el mantenimiento.')),
+         '¿Quién presenta las entregas?', 'Tu agencia decide si participa nuestro equipo. Podemos preparar una demostración y las notas de entrega para que las presentes directamente.'),
+    Page('white-label-software-development', 'White-label software development for agencies',
+         'Extend your agency’s engineering capacity with white-label delivery. Plan reviews across the US, Canada, the UK and Europe with clear handoffs.',
+         'Keep your agency in charge of the client relationship',
+         'A new contract can stretch an engineering team. We deliver software under your brand and agree who speaks to the client at each stage.',
+         (('Define responsibilities', 'Set scope, confidentiality, code ownership and acceptance criteria.'),
+          ('Coordinate time zones', 'Plan review windows with teams in the United States, Canada, the United Kingdom or Europe. Record decisions for the next working day.'),
+          ('Hand over the project', 'Receive source code, tests and operating notes so your team can support the client.')),
+         'Who presents the work?', 'Your agency chooses whether we join client calls. We can prepare a demo and release notes for your team to present directly.')),
+}
+
+
+def route(key, lang):
+    if not key:
+        return f'/{lang}/'
+    base = 'servicios' if lang == 'es' else 'services'
+    return f'/{lang}/{base}/{PAGES[key][int(lang=="en")].slug}/'

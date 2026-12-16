@@ -100,7 +100,7 @@ def seo_plan():
     return '\n'.join(lines) + '\n'
 
 
-def render(lang):
+def render(lang, routes=None):
     es = lang == 'es'
     title = '¿Qué necesita <span>tu empresa?</span>' if es else 'What does <span>your business need?</span>'
     rows = []
@@ -116,6 +116,12 @@ def render(lang):
         if demo:
             label = 'Ver simulación' if es else 'View simulation'
             example = f'<a href="#demo-{demo}" aria-label="{label} · {copy.title}">{icon("play")}{label}</a>'
+        heading = copy.title
+        if routes:
+            heading = f'<a href="{routes[key]}">{copy.title} {icon("arrow")}</a>'
+            if key == 'automation':
+                label = 'Automatización con n8n' if es else 'n8n automation'
+                example += f'<a href="{routes["n8n"]}">{label}{icon("arrow")}</a>'
         rows.append(f"""
         <article class="svc-item" id="service-{key}" aria-labelledby="title-{key}">
           <div class="svc-visual" data-motion aria-hidden="true">
@@ -123,7 +129,7 @@ def render(lang):
             <small>{'Simulación' if es else 'Simulation'}</small>
           </div>
           <div class="svc-copy">
-            <h3 id="title-{key}">{copy.title}</h3>
+            <h3 id="title-{key}">{heading}</h3>
             <p>{copy.problem} {copy.solution}</p>
             <p class="svc-outcome">{icon('ok')}{copy.benefit}</p>
             <div class="svc-links">

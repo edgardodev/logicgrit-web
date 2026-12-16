@@ -1,49 +1,25 @@
-# LogicGrit Website
+# LogicGrit · Candidata de fase 3
 
-Sitio estático profesional construido con HTML, CSS y JavaScript vanilla.
+La versión para revisión se construye desde `fase3/` y reutiliza los componentes visuales aprobados de `prototipo/`. No publiques la raíz del repositorio. Conserva la web anterior y sus archivos legales como referencia. Solo la salida estática `dist/release/` es candidata para una publicación futura, junto al receptor y a los flujos configurados por separado.
 
-## Estructura
-
-- `index.html` — contenido y estructura SEO.
-- `styles/styles.css` — estilos, responsive, animaciones y componentes visuales.
-- `scripts/main.js` — contador animado, reveal al hacer scroll, tabs, FAQ y menú móvil.
-- `assets/logicgrit-logo.png` — logo entregado por LogicGrit.
-
-## Ejecutar localmente
-
-Puedes abrir `index.html` directamente en el navegador o, recomendado, levantar un servidor local:
+Con Python 3.12 y SQLite 3.35 o posterior, desde la raíz del proyecto:
 
 ```bash
-python -m http.server 8080
+python -B fase3/build_site.py
+python -B -m unittest discover -s fase3/tests -v
+python -B fase3/preview.py
 ```
 
-Luego abre `http://localhost:8080`.
+Abre [la portada local](http://127.0.0.1:3000/es/) o [la versión inglesa](http://127.0.0.1:3000/en/). El formulario solo recibe direcciones de ejemplo en esta vista. El servicio no envía mensajes ni conecta con el CRM. No usa claves externas. Para Windows, `py -3.12` puede sustituir a `python`.
 
-## Contacto configurado
+- [Operación, pruebas y reversión](fase3/OPERACION.md)
+- [Contrato, n8n, CRM y notificaciones](fase3/integracion/README.md)
+- [Revisión de seguridad y privacidad](fase3/SEGURIDAD.md)
+- [Resultados y alcance](fase3/RESULTADOS.md)
+- [Página de la fase 2](prototipo/README.md)
 
-- WhatsApp: +57 310 462 0827
-- Email: contacto@logicgrit.com
+## Versiones y alcance
 
-## Publicación
+La versión anterior de la raíz permanece como referencia en Git. Sus instrucciones de hospedaje pertenecen a la web anterior. No ejecutes un servidor de archivos sobre el repositorio completo. El único servidor local de la candidata es `fase3/preview.py`. Los documentos de revisión y la base de prueba nunca deben formar parte del directorio público.
 
-La carpeta puede desplegarse directamente en Netlify, Vercel, GitHub Pages, Cloudflare Pages o cualquier hosting estático.
-
-## Seguridad en producción
-
-- `_headers` configura CSP, HSTS, protección contra iframes, permisos del navegador y caché en Netlify y Cloudflare Pages.
-- `vercel.json` aplica los mismos encabezados cuando el despliegue se hace en Vercel.
-- La CSP también está declarada en el HTML como protección parcial de respaldo para hostings que no admiten encabezados personalizados.
-- HSTS solo funciona por encabezado HTTP. Si se usa otro hosting, hay que copiar allí las reglas de `_headers` y mantener HTTPS activo.
-- Si se modifica el bloque JSON-LD del `<head>`, se debe recalcular el hash SHA-256 incluido en las políticas CSP.
-
-## Activar el sitio en Google
-
-Las URLs SEO están preparadas para `https://logicgrit.com/`. Si el dominio final cambia, reemplázalo en `index.html`, `robots.txt` y `sitemap.xml` antes de publicar.
-
-1. Publica el sitio con HTTPS y comprueba que carguen `https://logicgrit.com/robots.txt` y `https://logicgrit.com/sitemap.xml`.
-2. Registra el dominio en Google Search Console mediante verificación DNS.
-3. Envía `https://logicgrit.com/sitemap.xml` en la sección **Sitemaps**.
-4. Usa **Inspección de URL** para la página principal y solicita la indexación.
-5. Prueba los datos estructurados con Rich Results Test y revisa Core Web Vitals en Search Console.
-6. Crea y completa el Perfil de Empresa de Google si LogicGrit atiende una ubicación o zona de servicio válida.
-7. Publica casos de éxito y páginas específicas para cada servicio y ciudad objetivo. El contenido útil, la reputación y enlaces legítimos son necesarios para competir por las primeras posiciones; los metadatos por sí solos no garantizan el primer lugar.
+No se ha autorizado publicación ni conexión con las plataformas externas. Mantén inactivos los flujos hasta comprobar el contrato del CRM, las credenciales y los permisos.

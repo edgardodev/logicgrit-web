@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "id": "05f5053b-8f20-416f-9b89-e54f30da949e",
+  "name": "Alex Prueba",
+  "company": "Empresa de ejemplo",
+  "email": "demo@example.com",
+  "phone": "+1 202 555 0143",
+  "country": "Canadá",
+  "language": "es",
+  "service": "automation",
+  "interest": "quote",
+  "goal": "Asignar las solicitudes de cotización a ventas sin copiar datos.",
+  "budget": "4500.00",
+  "currency": "CAD",
+  "timeline": "Próximo trimestre",
+  "consent": true,
+  "source": {
+    "path": "/es/servicios/automatizacion-empresarial/",
+    "referrer": "example.org",
+    "utm_source": "ejemplo",
+    "utm_medium": "referral",
+    "utm_campaign": "prueba_local"
+  }
+}

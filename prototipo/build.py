@@ -117,20 +117,29 @@ def page(lang, modules):
     description = t('Desarrollamos software a medida y conectamos ventas, pedidos y atención al cliente con automatización e inteligencia artificial.',
                     'We build custom software and connect sales, orders and customer support with business automation and AI.')
     title = t('Software a medida, automatización e IA', 'Custom software, automation and AI')
-    nav = [('automatizacion', t('Automatización', 'Automation')), ('lab', t('Laboratorio', 'Lab')), ('servicios', t('Servicios', 'Services')),
-           ('proceso', t('Proceso', 'Process'))]
-    links = ''.join(f'<a href="#{anchor}">{label}</a>' for anchor, label in nav)
-    links += f'<a class="lg-nav-contact" href="#contacto">{t("Contacto", "Contact")}</a>'
-    switch = ''.join(f'<a href="../{key}/" data-lang="{key}" lang="{key}" aria-label="{label}" aria-current="{str(key == lang).lower()}">{key.upper()}</a>'
-                     for key, label in [('es', 'Español'), ('en', 'English')])
     return f"""<!doctype html>
 <html lang="{lang}">
 {head(title, description, '../', lang=lang)}
 <body id="inicio">
-<a class="lg-skip" href="#principal">{t('Saltar al contenido', 'Skip to content')}</a>
+{header(lang, t)}
+{homepage(t, parts)}
+{parts['contacto']}
+</body></html>"""
+
+
+def header(lang, t, routes=None, home='', prefix='../'):
+    localized = routes is not None
+    routes = routes or {key: f'../{key}/' for key in ('es', 'en')}
+    nav = [('automatizacion', t('Automatización', 'Automation')), ('lab', t('Laboratorio', 'Lab')), ('servicios', t('Servicios', 'Services')),
+           ('proceso', t('Proceso', 'Process'))]
+    links = ''.join(f'<a href="{home}#{anchor}">{label}</a>' for anchor, label in nav)
+    links += f'<a class="lg-nav-contact" href="#contacto">{t("Contacto", "Contact")}</a>'
+    switch = ''.join(f'<a href="{routes[key]}" data-lang="{key}" lang="{key}" aria-label="{label}" aria-current="{str(key == lang).lower()}">{key.upper()}</a>'
+                     for key, label in [('es', 'ES · Español' if localized else 'Español'), ('en', 'EN · English' if localized else 'English')])
+    return f"""<a class="lg-skip" href="#principal">{t('Saltar al contenido', 'Skip to content')}</a>
 <header class="lg-header">
   <div class="wrap lg-row">
-    <a class="lg-brand" href="#inicio"><img src="../assets/logicgrit-symbol.webp" alt="" width="46" height="46">LogicGrit</a>
+    <a class="lg-brand" href="{home}#inicio"><img src="{prefix}assets/logicgrit-symbol.webp" alt="" width="46" height="46">LogicGrit</a>
     <button type="button" class="lg-toggle" hidden aria-controls="lg-nav" aria-label="{t('Menú', 'Menu')}" aria-expanded="false"><span></span><span></span></button>
     <nav id="lg-nav" aria-label="{t('Principal','Main')}">{links}</nav>
     <div class="lg-actions">
@@ -138,8 +147,11 @@ def page(lang, modules):
       <a class="lg-action solid" href="#contacto">{t('Hablemos', 'Let’s talk')} <span aria-hidden="true" class="lg-arrow"></span></a>
     </div>
   </div>
-</header>
-<main id="principal">
+</header>"""
+
+
+def homepage(t, parts):
+    return f"""<main id="principal">
   <section class="lg-hero">
     <div class="wrap lg-stage">
       <div class="lg-copy">
@@ -159,9 +171,7 @@ def page(lang, modules):
 {parts['lab']}
 {parts['services']}
   {process(t)}
-</main>
-{parts['contacto']}
-</body></html>"""
+</main>"""
 
 
 if __name__ == '__main__':

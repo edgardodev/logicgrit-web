@@ -1,0 +1,28 @@
+.old-anchor {position:absolute;pointer-events:none}
+.svc-copy h3 a svg {width:.85em;height:.85em;color:var(--aqua)}
+.svc-copy h3 a:hover,.detail-process a {color:var(--aqua);text-decoration:underline;text-underline-offset:.21em}
+.svc-links a:nth-child(3) {font-size:.88rem}
+.detail-intro .wrap {display:grid;grid-template-columns:1.08fr 1fr;gap:6%;align-items:center;padding-block:clamp(56px,7vw,110px)}
+.detail-intro h1 {font-size:clamp(2.3rem,4.55vw,4.35rem);line-height:1.03;letter-spacing:-.05em;margin-block:24px;text-wrap:balance}
+.detail-intro p {font-size:clamp(1rem,1.4vw,1.16rem);line-height:1.58;color:var(--muted)}
+.detail-intro .svc-visual {margin:0;padding-block:8%}
+#proceso.detail-process ol {grid-template-columns:repeat(3,1fr)}
+#proceso.detail-process h2 {font-size:clamp(2rem,3.6vw,3.2rem);max-width:26ch}
+#proceso.detail-process {padding-bottom:18px}
+.lg-inquiry .trap {position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.lg-inquiry [role=status] {overflow-wrap:anywhere}
+.lg-inquiry button:disabled {opacity:.6;cursor:wait}
+.lg-inquiry[data-test=true] #form-note {color:#ffdaa5}
+.lg-inquiry select {text-overflow:ellipsis}
+@media(max-width:900px) {
+ .detail-intro .wrap,#proceso.detail-process ol {grid-template-columns:minmax(0,1fr);gap:0}
+ .detail-intro .svc-visual {margin-top:32px;padding-block:18px}
+}
+@media(max-width:390px) {.detail-intro h1 {font-size:clamp(1.85rem,8.8vw,2.15rem)}}
+.detail-intro h1,.detail-process h2,.detail-process h3 {overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce) {.svc-visual .pulse {opacity:0}}
+/* Reserve the compact header footprint before deferred scripts initialize. */
+@media (max-width:900px) and (scripting:enabled) {
+  .lg-header:not(.enhanced) #lg-nav {display:none}
+  .lg-header:not(.enhanced) .lg-toggle[hidden] {display:grid!important}
+}
