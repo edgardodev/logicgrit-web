@@ -7,7 +7,7 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 LEGAL = ('politica-de-privacidad', 'eliminacion-de-datos')
-MODULES = ('orbita', 'lab', 'services', 'contacto')
+MODULES = ('orbita', 'automation', 'lab', 'services', 'contacto')
 
 
 def assets():
@@ -41,18 +41,25 @@ def bundle():
         (HERE / 'assets' / f'preview.{ext}').write_text('\n'.join(blocks))
 
 
-def head(title, desc, prefix, localized=False):
-    name = 'assets/preview' if localized else 'main'
+def head(title, desc, prefix, lang=None):
+    name = 'assets/preview' if lang else 'main'
     links = f'<link rel="stylesheet" href="{prefix}{name}.css">'
     scripts = f'<script defer src="{prefix}{name}.js"></script>'
+    # Absolute alternates are staged only when a public origin is approved.
+    canonical = f'{prefix}{lang}/' if lang else prefix
+    page_title = f'{title} | LogicGrit' if lang else title
     return f"""<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#03111f">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'; img-src 'self' data:">
-<title>{title} | LogicGrit</title>
+<title>{page_title}</title>
 <meta name="description" content="{desc}">
+<link rel="canonical" href="{canonical}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{page_title}">
+<meta property="og:description" content="{desc}">
 <link rel="icon" href="{prefix}assets/logicgrit-symbol.webp">
 <link rel="alternate" hreflang="es" href="{prefix}es/">
 <link rel="alternate" hreflang="en" href="{prefix}en/">
@@ -98,7 +105,8 @@ def capabilities(t):
         (t('Integraciones', 'Integrations'), 'M9 8l4-4a5 5 0 017 7l-4 4m-1 1-4 4a5 5 0 01-7-7l4-4m0 7 8-8'),
         (t('Infraestructura', 'Infrastructure'), 'M6 19a5 5 0 010-10 7 7 0 0113 2 4 4 0 010 8Z'),
     ]
-    return ''.join(f'<li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="{path}"/></svg>{label}</li>' for label, path in icons)
+    anchors = ('software','automation','ai','web','crm','support')
+    return ''.join(f'<li><a href="#service-{key}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="{path}"/></svg>{label}</a></li>' for key, (label, path) in zip(anchors, icons))
 
 
 def page(lang, modules):
@@ -106,17 +114,18 @@ def page(lang, modules):
         return es if lang == 'es' else en
 
     parts = {name: module.render(lang) for name, module in modules.items()}
-    description = t('Creamos aplicaciones a medida y conectamos tus sistemas con automatización e IA para que tu equipo dedique menos tiempo a tareas repetitivas.',
-                    'We build custom applications and connect your systems with automation and AI so your team spends less time on repetitive tasks.')
+    description = t('Desarrollamos software a medida y conectamos ventas, pedidos y atención al cliente con automatización e inteligencia artificial.',
+                    'We build custom software and connect sales, orders and customer support with business automation and AI.')
     title = t('Software a medida, automatización e IA', 'Custom software, automation and AI')
-    nav = [('lab', t('Laboratorio', 'Lab')), ('servicios', t('Servicios', 'Services')),
-           ('proceso', t('Proceso', 'Process')), ('contacto', t('Contacto', 'Contact'))]
+    nav = [('automatizacion', t('Automatización', 'Automation')), ('lab', t('Laboratorio', 'Lab')), ('servicios', t('Servicios', 'Services')),
+           ('proceso', t('Proceso', 'Process'))]
     links = ''.join(f'<a href="#{anchor}">{label}</a>' for anchor, label in nav)
+    links += f'<a class="lg-nav-contact" href="#contacto">{t("Contacto", "Contact")}</a>'
     switch = ''.join(f'<a href="../{key}/" data-lang="{key}" lang="{key}" aria-label="{label}" aria-current="{str(key == lang).lower()}">{key.upper()}</a>'
                      for key, label in [('es', 'Español'), ('en', 'English')])
     return f"""<!doctype html>
 <html lang="{lang}">
-{head(title, description, '../', localized=True)}
+{head(title, description, '../', lang=lang)}
 <body id="inicio">
 <a class="lg-skip" href="#principal">{t('Saltar al contenido', 'Skip to content')}</a>
 <header class="lg-header">
@@ -135,8 +144,8 @@ def page(lang, modules):
     <div class="wrap lg-stage">
       <div class="lg-copy">
         <div class="eyeline">BUILD SMARTER. SCALE FASTER.</div>
-        <h1>{t('Construimos<br>software que<br><span>escala contigo.</span>', 'We build<br>software that<br><span>scales with you.</span>')}</h1>
-        <p>{description}</p>
+        <h1>{t('Software que<br>simplifica<br><span>tu operación.</span>', 'Software that<br>simplifies<br><span>everyday work.</span>')}</h1>
+        <p>{t('Desarrollamos software a medida y automatizamos tareas con inteligencia artificial. Tu equipo puede seguir cada venta y cada pedido sin copiar datos entre sistemas.', 'We build custom software and use AI to automate routine tasks. Your team can track every sale and order without copying data between systems.')}</p>
         <div class="lg-buttons">
           <a class="lg-action solid" href="#contacto" data-interest="project">{t('Cuéntanos tu proyecto', 'Tell us about your project')} <span aria-hidden="true" class="lg-arrow"></span></a>
           <a class="lg-action outline" href="#lab"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3L16 10L5 17Z"/></svg>{t('Explorar demos', 'Explore demos')}</a>
@@ -146,7 +155,8 @@ def page(lang, modules):
     </div>
   </section>
   <div class="lg-strip"><ul class="wrap">{capabilities(t)}</ul></div>
-  {parts['lab']}
+{parts['automation']}
+{parts['lab']}
 {parts['services']}
   {process(t)}
 </main>
@@ -158,6 +168,7 @@ if __name__ == '__main__':
     assets()
     bundle()
     modules = {name: import_module(name) for name in MODULES}
+    (HERE / "servicios-seo.md").write_text(modules["services"].seo_plan())
     for language in ('es', 'en'):
         (HERE / language / 'index.html').write_text(page(language, modules))
     (HERE / 'index.html').write_text(f"""<!doctype html>

@@ -18,7 +18,7 @@ def render(lang):
     services = choices([
         ("advice", "Necesito orientación", "I need advice"),
         ("software", "Software a medida", "Custom software"),
-        ("web", "Web y comercio electrónico", "Web and e-commerce"),
+        ("web", "Web, comercio electrónico y SaaS", "Web, e-commerce and SaaS"),
         ("automation", "Automatización", "Automation"),
         ("ai", "Inteligencia artificial", "Artificial intelligence"),
         ("crm", "CRM y gestión empresarial", "CRM and business systems"),

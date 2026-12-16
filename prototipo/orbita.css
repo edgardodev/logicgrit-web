@@ -69,3 +69,7 @@
 @container (max-width:440px) {
  .orb-ready .orb-message {justify-content:flex-start;min-height:86px}
 }
+.orb-signal path {opacity:0;stroke-dasharray:5 95}
+.orb-signal path.active {animation:orb-signal 1.4s linear infinite}
+.orb-signal path:first-child {animation-direction:reverse}
+@keyframes orb-signal {0%{stroke-dashoffset:-38;opacity:0}24%,74%{opacity:1}100%{stroke-dashoffset:-96;opacity:0}}

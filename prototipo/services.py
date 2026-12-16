@@ -1,81 +1,142 @@
-"""Bilingual service catalog. Keep every service accessible without scripting."""
-SERVICES = [
-    ('software', 'M4 3h16v18H4zM4 8h16M9 12l-3 3 3 3m6-6 3 3-3 3M13 11l-2 8',
-     ('Software a medida', 'Aplicaciones web, sistemas administrativos y SaaS',
-      'Los pedidos están en una hoja y las aprobaciones en otra. ¿Cuál está al día?',
-      'Diseñamos una aplicación con permisos, estados e historial por pedido. Cada persona sabe qué tiene pendiente y quién debe aprobarlo.'),
-     ('Custom software', 'Web apps, internal tools and SaaS platforms',
-      'Orders live in one spreadsheet and approvals in another. Which one is up to date?',
-      'We build an application with permissions, status updates and an order history. Everyone can see what needs attention and who can approve it.')),
-    ('automation', 'M3 5h5v5H3zM16 14h5v5h-5zM8 7.5h8a3 3 0 0 1 3 3M16 16.5H8a3 3 0 0 1-3-3M17 2v6m-3-3h6',
-     ('Automatización e IA', 'Procesos y análisis de documentos',
-      'Revisar cada archivo a mano retrasa la respuesta al cliente.',
-      'Combinamos reglas e inteligencia artificial para extraer los datos clave y señalar discrepancias. Tu equipo revisa las excepciones antes de continuar.'),
-     ('Automation and AI', 'Business processes and document review',
-      'Reading every file by hand keeps customers waiting.',
-      'We combine business rules and AI to extract key details and flag discrepancies. Your team can check exceptions before moving forward.')),
-    ('web', 'M3 10l2-7h14l2 7a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0M5 13v8h14v-8M10 21v-5h4v5',
-     ('Desarrollo web', 'Sitios corporativos y comercio electrónico',
-      'Los visitantes encuentran un producto, pero tienen que escribirte para saber si está disponible.',
-      'Conectamos el catálogo, el inventario y los pagos para que el cliente pueda consultar existencias y completar la compra en el mismo sitio.'),
-     ('Web development', 'Business websites and e-commerce',
-      'Shoppers find a product but have to contact you to check availability.',
-      'We connect your catalog, inventory and checkout so shoppers can check stock and complete a purchase on the same site.')),
-    ('crm', 'M3 3h6v6H3zM15 3h6v6h-6zM9 15h6v6H9zM6 9v3h12V9M12 12v3',
-     ('CRM e integraciones', 'Sistemas empresariales, APIs y webhooks',
-      'Ventas cierra un trato, pero operaciones solo se entera cuando recibe un correo.',
-      'Un webhook avisa del cierre. Una API crea la orden y devuelve su estado al CRM. Ambos equipos pueden seguir el pedido sin volver a escribir los datos.'),
-     ('CRM and integrations', 'Business systems, APIs and webhooks',
-      'Sales closes a deal, but operations has to wait for an email to get started.',
-      'A webhook signals the sale. An API creates the order and sends updates back to your CRM. Both teams can track progress without entering data twice.')),
-    ('support', 'M3 4h18v6H3zM3 14h18v6H3zM6 7h1M6 17h1M15 7h3M15 17h3',
-     ('Infraestructura y soporte', 'Despliegues, monitoreo y recuperación',
-      'Una interrupción deja al equipo sin saber qué falló ni cómo recuperar el servicio.',
-      'Configuramos alertas y copias de seguridad. Probamos la restauración con tu equipo para que sepa cómo responder ante un incidente.'),
-     ('Infrastructure and support', 'Deployment, monitoring and recovery',
-      'A service goes down and nobody knows what happened or how to restore it.',
-      'We configure alerts, set up backups and test recovery procedures with your team so they know how to respond to incidents.')),
-    ('agency', 'M8 9H6a5 5 0 0 0 0 10h5l2-2M16 15h2a5 5 0 0 0 0-10h-5l-2 2M8 12h8',
-     ('Alianzas internacionales', 'Desarrollo de marca blanca (White Label) para agencias',
-      'Tu agencia necesita capacidad técnica adicional y quiere conservar la relación con el cliente.',
-      'Acordamos el alcance, los hitos y los horarios de trabajo entre países. Desarrollamos y documentamos la solución bajo tu marca para que tu equipo pueda entregarla y mantenerla.'),
-     ('Global partnerships', 'White-label development for agencies',
-      'Your agency needs extra engineering capacity while keeping client relationships in-house.',
-      'We agree on scope, milestones and working hours across time zones. We build and document the solution under your brand so you can deliver and support it.')),
-]
+"""Bilingual service catalog and route plan. Only existing anchors are linked."""
+from dataclasses import dataclass
+
+from automation import icon
+from illustrations import scene
+
+
+@dataclass(frozen=True)
+class Service:
+    slug: str
+    title: str
+    problem: str
+    solution: str
+    benefit: str
+
+
+# Each pair shares a stable ID across the navigation, inquiry form and demos.
+SERVICES = {
+    'software': ('software',
+        Service('software-a-medida', 'Software a medida',
+                '¿Qué orden falta por aprobar? Con varias hojas de cálculo es difícil saberlo.',
+                'Creamos una aplicación que reúne solicitudes, responsables y aprobaciones.',
+                'Cada persona ve qué tiene pendiente y puede consultar el historial.'),
+        Service('custom-software-development', 'Custom software development',
+                'Which work order still needs approval? It’s hard to tell across several spreadsheets.',
+                'We build an app that tracks requests, owners and approvals in one place.',
+                'Everyone can see their next task and check previous decisions.')),
+    'automation': ('sales',
+        Service('automatizacion-empresarial-n8n', 'Automatización empresarial con n8n',
+                'Una solicitud de cotización puede pasar días sin respuesta en la bandeja de entrada.',
+                'Conectamos el correo con ventas y programamos una tarea de seguimiento.',
+                'Cada solicitud tiene un responsable y una fecha de respuesta.'),
+        Service('business-process-automation-n8n', 'Business automation with n8n',
+                'A request for a quote can sit unanswered in your inbox for days.',
+                'We connect your inbox to your sales system and schedule a follow-up.',
+                'Every request has an owner and a due date.')),
+    'ai': ('documents',
+        Service('inteligencia-artificial-empresas', 'Inteligencia artificial aplicada',
+                'Comparar facturas con órdenes de compra ocupa horas de revisión.',
+                'Usamos IA para leer cada documento y señalar cantidades que no coinciden.',
+                'Tu equipo revisa las diferencias antes de autorizar el pago.'),
+        Service('ai-document-processing', 'Applied AI for business',
+                'Matching invoices to purchase orders can take hours of manual review.',
+                'We use AI to read documents and flag quantities that don’t match.',
+                'Your team can focus on discrepancies before approving payment.')),
+    'web': ('orders',
+        Service('desarrollo-web-saas', 'Desarrollo web y SaaS',
+                'Tus clientes tienen que llamar para consultar existencias o seguir un pedido.',
+                'Diseñamos tiendas y plataformas por suscripción conectadas al inventario.',
+                'El cliente puede consultar la disponibilidad y seguir su compra desde su cuenta.'),
+        Service('web-and-saas-development', 'Web and SaaS development',
+                'Customers have to call to check stock or track an order.',
+                'We build online stores and subscription platforms connected to your inventory.',
+                'Customers can check availability and track purchases from their accounts.')),
+    'crm': ('sync',
+        Service('integracion-crm-erp', 'CRM e integraciones',
+                'Ventas cierra un trato y operaciones sigue esperando los datos del cliente.',
+                'Conectamos tu sistema de ventas (CRM) con el de gestión de pedidos.',
+                'Los dos equipos ven el mismo pedido sin escribir los datos dos veces.'),
+        Service('crm-erp-integration', 'CRM and system integration',
+                'Sales closes a deal, but operations is still waiting for the customer details.',
+                'We connect your sales platform (CRM) to your order management system.',
+                'Both teams can track the same order without entering the details twice.')),
+    'support': (None,
+        Service('infraestructura-tecnologica', 'Infraestructura tecnológica',
+                'Si una aplicación deja de funcionar, ¿cómo recuperas los datos?',
+                'Configuramos alertas y copias de seguridad, y probamos la restauración con tu equipo.',
+                'Ante una interrupción, sabes qué falló y cómo recuperar el servicio.'),
+        Service('it-infrastructure-support', 'IT infrastructure and support',
+                'If an application goes down, how do you recover the data?',
+                'We set up monitoring and backups and run recovery tests with your team.',
+                'When an outage occurs, you know what went wrong and how to restore service.')),
+    'agency': (None,
+        Service('desarrollo-marca-blanca', 'Alianzas internacionales y marca blanca',
+                'Tu agencia tiene un proyecto nuevo y necesita más capacidad de desarrollo.',
+                'Trabajamos bajo tu marca (White Label) y coordinamos las entregas entre zonas horarias.',
+                'Recibes el código y la documentación para dar soporte directo a tu cliente.'),
+        Service('white-label-software-development', 'International white-label partnerships',
+                'Your agency has a new project and needs more engineering capacity.',
+                'We develop software under your brand and coordinate delivery across time zones.',
+                'You get the source code and documentation to support your clients directly.')),
+}
+
+
+def seo_plan():
+    """Prepare localized pages without publishing empty routes or unapproved origins."""
+    lines = ['# LogicGrit · Arquitectura de servicios', '',
+             'Plan de fase 2 para búsquedas comerciales en Estados Unidos y Europa. Los prefijos indican idiomas. '
+             'No se presupone presencia local ni se crean variantes regionales sin contenido propio.', '',
+             'Las rutas futuras no están publicadas. Cada fila indica el enlace actual y la ruta canónica prevista. '
+             'Al activar cada pareja, usar su dominio aprobado y las dos rutas absolutas como alternativos '
+             'recíprocos es y en, con la versión inglesa como x-default. Enlazar las fichas desde el catálogo '
+             'y conservar el regreso al caso del laboratorio y a la consulta del servicio.', '',
+             '| Enlace actual | Ruta prevista | Título | Descripción |',
+             '| --- | --- | --- | --- |']
+    for key, (_, es, en) in SERVICES.items():
+        for lang, segment, copy in [('es', 'servicios', es), ('en', 'services', en)]:
+            lines.append(f'| /{lang}/#service-{key} | /{lang}/{segment}/{copy.slug}/ | '
+                         f'{copy.title} · LogicGrit | {copy.solution} {copy.benefit} |')
+    return '\n'.join(lines) + '\n'
 
 
 def render(lang):
     es = lang == 'es'
     title = '¿Qué necesita <span>tu empresa?</span>' if es else 'What does <span>your business need?</span>'
     rows = []
-    for key, icon, spanish, english in SERVICES:
-        name, scope, problem, solution = spanish if es else english
+    for key, (demo, spanish, english) in SERVICES.items():
+        copy = spanish if es else english
         if key == 'agency':
             action = 'Proponer una alianza' if es else 'Partner with us'
             interest = 'partner'
         else:
             action = 'Solicitar cotización' if es else 'Request a quote'
             interest = 'quote'
+        example = ''
+        if demo:
+            label = 'Ver simulación' if es else 'View simulation'
+            example = f'<a href="#demo-{demo}" aria-label="{label} · {copy.title}">{icon("play")}{label}</a>'
         rows.append(f"""
-        <details class="svc-item" {'open' if not rows else ''}>
-          <summary>
-            <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24"><path d="{icon}"/></svg>
-            <strong>{name}</strong><span>{scope}</span><i aria-hidden="true"></i>
-          </summary>
-          <div class="svc-more">
-            <p>{problem}</p>
-            <div>
-              <p>{solution}</p>
-              <a href="#contacto" data-interest="{interest}" data-service="{key}" aria-label="{action} · {name}">{action} <span aria-hidden="true">→</span></a>
+        <article class="svc-item" id="service-{key}" aria-labelledby="title-{key}">
+          <div class="svc-visual" data-motion aria-hidden="true">
+            {scene(key, lang)}
+            <small>{'Simulación' if es else 'Simulation'}</small>
+          </div>
+          <div class="svc-copy">
+            <h3 id="title-{key}">{copy.title}</h3>
+            <p>{copy.problem} {copy.solution}</p>
+            <p class="svc-outcome">{icon('ok')}{copy.benefit}</p>
+            <div class="svc-links">
+              <a href="#contacto" data-interest="{interest}" data-service="{key}" aria-label="{action} · {copy.title}">{action}{icon('arrow')}</a>
+{example}
             </div>
           </div>
-        </details>""")
+        </article>""")
     return f"""
     <section id="servicios" class="svc-catalog" aria-labelledby="svc-title">
       <div class="wrap">
         <p class="eyeline">{'Servicios' if es else 'Services'}</p>
         <h2 id="svc-title">{title}</h2>
-{''.join(rows)}
+        <div class="svc-grid">{''.join(rows)}</div>
       </div>
     </section>"""

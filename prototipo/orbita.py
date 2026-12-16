@@ -58,6 +58,9 @@ def _world():
         {spokes}
     </g>
     {rails}
+    <g class="orb-signal" fill="none" stroke="#acfff4" stroke-width="3.2" stroke-linecap="round">
+        {''.join(f'<path d="M330 250 L{x} {y}" pathLength="100"/>' for x,y in [(128,113),(433,57),(556,223),(453,420),(132,385)])}
+    </g>
     <g class="orb-gear" fill="none">
         <circle cx="330" cy="250" r="127" stroke="#0bbaff" stroke-dasharray="1 5" stroke-width="4" opacity=".55"/>
         <circle cx="330" cy="250" r="117" stroke="#5afff8" stroke-dasharray="56 53 10 8 20 100" stroke-width="2" opacity=".83"/>
@@ -67,7 +70,7 @@ def _world():
 
 def render(lang):
     e = int(lang == 'en')
-    title,simulation,previous,forward = (('Órbita Operativa','Flujo','Paso anterior','Paso siguiente'), ('Operational Orbit','Workflow','Previous step','Next step'))[e]
+    title,simulation,previous,forward = (('Órbita Operativa','Simulación','Paso anterior','Paso siguiente'), ('Operational Orbit','Simulation','Previous step','Next step'))[e]
     buttons=[]
     copy=[]
     for i,row in enumerate(NODES):

@@ -144,3 +144,9 @@ a,button {touch-action:manipulation}
 @media(max-width:375px) {
  .lg-buttons .lg-action {padding-inline:6px}
 }
+.lg-strip li a {display:flex;align-items:center;gap:inherit}
+.lg-strip li a:hover {color:var(--aqua)}
+@media(min-width:901px) {.lg-nav-contact {display:none}}
+@media(max-width:550px) {.lg-copy p {text-wrap:pretty}}
+@media(forced-colors:active) {.lg-copy h1 span {color:CanvasText}}
+[data-motion]:not(.in-view) *,[data-motion]:not(.in-view) *::before,[data-motion]:not(.in-view) *::after {animation-play-state:paused!important}

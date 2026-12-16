@@ -58,3 +58,13 @@
     document.querySelectorAll('section h2, #proceso ol, .lg-inquiry').forEach(node => reveal.observe(node));
   }
 })();
+
+// Keep decorative diagrams still outside the viewport.
+(() => {
+  const scenes = document.querySelectorAll('[data-motion]');
+  if (!('IntersectionObserver' in window)) return;
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) entry.target.classList.toggle('in-view', entry.isIntersecting);
+  });
+  scenes.forEach(scene => observer.observe(scene));
+})();

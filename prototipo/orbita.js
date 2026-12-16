@@ -2,6 +2,7 @@
   const orbit = document.querySelector('.orb-demo');
   if (!orbit) return;
   const nodes = [...orbit.querySelectorAll('.orb-node')];
+  const signals = orbit.querySelectorAll('.orb-signal path');
   const wires = orbit.querySelectorAll('.orb-link');
   const status = orbit.querySelector('#orb-status');
   const steps = [...status.children];
@@ -16,6 +17,7 @@
     count.textContent = '0' + (step + 1) + ' / 0' + nodes.length;
     nodes.forEach((node, i) => {
       node.setAttribute('aria-pressed', String(step === i));
+      signals[i].classList.toggle('active', step === i);
       wires[i].classList.toggle('active', step === i);
       steps[i].hidden = step !== i;
     });
