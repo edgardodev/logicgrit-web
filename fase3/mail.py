@@ -16,8 +16,8 @@ def message(kind, lead, attempts):
                  "Our team will review your inquiry. You can reply to this email to add details.")
     elif kind == 'staff':
         subject = t('Nueva solicitud comercial', 'New business inquiry')
-        text = t('Solicitud registrada en el CRM. Consulta la ficha para ver los datos del cliente.',
-                 'Inquiry recorded in the CRM. Open the record for customer details.')
+        text = t('Solicitud recibida y guardada. Usa la referencia para el seguimiento.',
+                 'Inquiry received and saved. Use the reference for follow-up.')
         text += f"\n{service} · {lead['language'].upper()}"
     elif kind == 'admin':
         subject = t('Revisar sincronización del CRM', 'CRM synchronization needs attention')

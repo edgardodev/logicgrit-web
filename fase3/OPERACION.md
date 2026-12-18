@@ -58,3 +58,9 @@ El botón mantiene el enlace autorizado y no adjunta datos del formulario. Queda
 ## Reversión
 
 Si hay confirmaciones inconsistentes, errores de privacidad, fallos legales o problemas de navegación, retirar la candidata y restaurar el artefacto y las reglas de la versión anterior. Inhabilitar temporalmente la recepción con HTTP 503 si no se puede garantizar la escritura. Mantener el volumen, las claves de idempotencia y las copias seguras. Detener los trabajadores si hay riesgo de envíos incorrectos. No descartar solicitudes registradas ni repetir la importación. Conciliar cada ID con el CRM antes de reanudar. Restaurar la base solo ante corrupción confirmada, en un volumen nuevo y con conciliación de las escrituras posteriores. Revisar alertas, cabeceras y rutas tras la reversión y registrar el incidente.
+
+## Control del artefacto público
+
+Configurar el directorio de trabajo en la raíz del repositorio, la compilación con `python -B fase3/build_site.py` y el directorio público exclusivamente en `dist/release`. Antes de promover, ejecutar `python -B -m unittest discover -s fase3/tests -v` en una copia limpia. La prueba de inventario rechaza enlaces simbólicos y archivos inesperados, incluidos secretos, bases, informes privados y flujos. Ante un fallo, detener la publicación. No servir la raíz ni todo dist. La pasarela se instala por separado.
+
+El trabajador de correo puede enviar ambos avisos antes de que Render responda. Validar esa situación en staging y comprobar que al recuperar el CRM no se vuelven a generar. Para instalaciones con solicitudes previas, conciliar los trabajos existentes antes del cambio. No se reencolan registros históricos automáticamente.

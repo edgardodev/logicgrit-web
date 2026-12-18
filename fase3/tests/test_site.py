@@ -96,3 +96,20 @@ class Site(unittest.TestCase):
                     text=p.read_text()
                     self.assertEqual('noindex' in text,folder=='preview')
                     self.assertEqual('data-test="true"' in text,folder=='preview')
+
+    def test_release_allowlist(self):
+        allowed = {'index.html', 'robots.txt', 'sitemap.xml', '_headers', 'vercel.json',
+                   'styles/legal.css', 'styles/styles.css', 'assets/logicgrit-logo.png',
+                   'assets/logicgrit-mark.png', 'assets/logicgrit-symbol.webp',
+                   'assets/logicgrit-logo.webp', 'assets/logicgrit-mark.webp'}
+        allowed.update(f'{name}/index.html' for name in LEGAL)
+        allowed.update(route(key, lang).lstrip('/') + 'index.html'
+                       for key in (None, *PAGES) for lang in ('es', 'en'))
+        for page in OUT.rglob('index.html'):
+            allowed.update(re.findall(r'/((?:assets/site-)[a-f0-9]{12}\.(?:css|js))"', page.read_text()))
+        files = set()
+        for path in OUT.rglob('*'):
+            self.assertFalse(path.is_symlink(), path)
+            if path.is_file():
+                files.add(path.relative_to(OUT).as_posix())
+        self.assertEqual(files, allowed)

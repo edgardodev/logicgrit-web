@@ -1,3 +1,4 @@
+import sqlite3
 import io
 import json
 import secrets
@@ -111,29 +112,57 @@ class Intake(unittest.TestCase):
             self.assertEqual(self.submit(),(503,{'error':'unavailable'}))
         self.assertIsNone(self.db.receipt(self.lead))
 
+    def drain_notifications(self):
+        kinds = set()
+        for _ in range(2):
+            mail = self.db.claim('mail')
+            self.assertEqual(mail['id'], self.lead['id'])
+            kinds.add(mail['kind'])
+            self.db.finish(mail['lease'], 'done')
+        self.assertEqual(kinds, {'staff', 'customer'})
+        self.assertFalse(self.db.claim('mail')['available'])
+
+    def test_atomic_jobs(self):
+        with self.db.transaction() as db:
+            db.execute("""CREATE TRIGGER fail_mail BEFORE INSERT ON jobs
+                          WHEN NEW.kind='customer' BEGIN SELECT RAISE(ABORT,'test'); END""")
+        self.assertRaises(sqlite3.IntegrityError, self.db.record, self.lead)
+        with self.db.transaction() as db:
+            for table in ('leads', 'tokens', 'jobs'):
+                self.assertEqual(db.execute('SELECT count(*) FROM '+table).fetchone()[0], 0)
+
     def test_suspend_recover_and_notify(self):
         self.submit()
         job = self.db.claim('crm')
-        self.assertFalse(self.db.claim('mail')['available'])
+        self.assertEqual(job['payload'], {**self.lead, 'received_at': job['payload']['received_at']})
         self.db.finish(job['lease'],'retry')
         self.assertFalse(self.db.claim('crm')['available'])
+        self.drain_notifications()
         with patch('storage.time.time',return_value=job['payload']['received_at']+90):
             recovered = Store(self.path).claim('crm')
             self.assertEqual(recovered['payload'],job['payload'])
             self.db.finish(recovered['lease'],'done')
             self.assertRaises(Conflict,self.db.finish,recovered['lease'],'done')
-            kinds = set()
-            for i in range(2):
-                mail = self.db.claim('mail')
-                kinds.add(mail['kind'])
-                self.db.finish(mail['lease'],'done')
-            self.assertEqual(kinds,{'staff','customer'})
             self.assertFalse(self.db.claim('mail')['available'])
+
+    def test_permanent_failure_and_recovery(self):
+        self.submit()
+        self.drain_notifications()
+        self.db.finish(self.db.claim('crm')['lease'], 'failed')
+        alert = self.db.claim('mail')
+        self.assertEqual(alert['kind'], 'admin')
+        self.db.finish(alert['lease'], 'done')
+        with self.db.transaction() as db:
+            db.execute("UPDATE jobs SET status='queued',due=0,attempts=0 WHERE kind='crm'")
+        self.db.finish(self.db.claim('crm')['lease'], 'done')
+        self.submit()
+        self.assertFalse(self.db.claim('mail')['available'])
 
     def test_crash_and_expired_leases(self):
         with patch('storage.time.time') as now:
             now.return_value = 1000
             self.submit()
+            self.drain_notifications()
             for i in range(5):
                 job = self.db.claim('crm')
                 self.assertTrue(job['available'])
@@ -146,6 +175,7 @@ class Intake(unittest.TestCase):
         with patch('storage.time.time') as now:
             now.return_value = 100
             self.submit()
+            self.drain_notifications()
             for delay in [60,300,1800,7200,0]:
                 job = self.db.claim('crm')
                 self.db.finish(job['lease'],'retry')
@@ -160,6 +190,12 @@ class Intake(unittest.TestCase):
         for file in (HERE/'integracion').glob('0*.json'):
             flow=json.loads(file.read_text())
             self.assertFalse(flow['active'])
+            if file.name == '02-crm.json':
+                params = next(n['parameters'] for n in flow['nodes'] if n['name']=='Entregar')
+                self.assertEqual(params['method'], 'POST')
+                self.assertEqual(params['url'], '={{ $vars.LG_CRM_URL }}/api/v1/integrations/prospects')
+                self.assertEqual(params['genericAuthType'], 'httpBearerAuth')
+                self.assertEqual(params['jsonBody'], '={{ $json.payload }}')
             names={node['name'] for node in flow['nodes']}
             for key,links in flow['connections'].items():
                 self.assertIn(key,names)

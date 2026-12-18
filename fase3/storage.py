@@ -85,7 +85,8 @@ class Store:
             ref = match[0] if match else lead['id']
             if not match:
                 db.execute('INSERT INTO leads VALUES (?,?,?,?)', (ref, json.dumps(lead), key, now))
-                db.execute("INSERT INTO jobs(lead,kind,due) VALUES(?,'crm',?)", (ref, now))
+                db.executemany('INSERT INTO jobs(lead,kind,due) VALUES(?,?,?)',
+                               [(ref, kind, now) for kind in ('crm', 'staff', 'customer')])
             db.execute('INSERT INTO tokens VALUES(?,?)', (lead['id'], ref))
         return ref
 
@@ -93,9 +94,9 @@ class Store:
     def _close(db, row, success, now):
         db.execute('UPDATE jobs SET status=?,lease=NULL WHERE lead=? AND kind=?',
                    ('done' if success else 'failed', row['lead'], row['kind']))
-        if row['kind'] == 'crm':
-            for kind in (('staff', 'customer') if success else ('admin',)):
-                db.execute('INSERT OR IGNORE INTO jobs(lead,kind,due) VALUES(?,?,?)', (row['lead'], kind, now))
+        if row['kind'] == 'crm' and not success:
+            db.execute("INSERT OR IGNORE INTO jobs(lead,kind,due) VALUES(?,'admin',?)",
+                       (row['lead'], now))
 
     def claim(self, channel):
         now = int(time.time())
@@ -117,8 +118,10 @@ class Store:
             if channel == 'crm':
                 job['payload'] = {**lead, 'received_at': row['created']}
             else:
-                attempts = db.execute("SELECT attempts FROM jobs WHERE lead=? AND kind='crm'",
-                                      (row['lead'],)).fetchone()[0]
+                attempts = 0
+                if row['kind'] == 'admin':
+                    attempts = db.execute("SELECT attempts FROM jobs WHERE lead=? AND kind='crm'",
+                                          (row['lead'],)).fetchone()[0]
                 job.update(message(row['kind'], lead, attempts))
             return job
 

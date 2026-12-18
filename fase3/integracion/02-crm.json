@@ -90,9 +90,9 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "={{ $vars.LG_CRM_URL }}",
+        "url": "={{ $vars.LG_CRM_URL }}/api/v1/integrations/prospects",
         "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
+        "genericAuthType": "httpBearerAuth",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ $json.payload }}",

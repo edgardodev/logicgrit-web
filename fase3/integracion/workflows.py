@@ -51,8 +51,8 @@ def generate():
         ]
         if channel == 'crm':
             send = node('Entregar','httpRequest',690,{
-                'method':'POST','url':'={{ $vars.LG_CRM_URL }}','authentication':'genericCredentialType',
-                'genericAuthType':'httpHeaderAuth','sendBody':True,'specifyBody':'json','jsonBody':'={{ $json.payload }}',
+                'method':'POST','url':'={{ $vars.LG_CRM_URL }}/api/v1/integrations/prospects','authentication':'genericCredentialType',
+                'genericAuthType':'httpBearerAuth','sendBody':True,'specifyBody':'json','jsonBody':'={{ $json.payload }}',
                 'sendHeaders':True,'headerParameters':{'parameters':[{'name':'Idempotency-Key','value':'={{ $json.id }}'}]},
                 'options':{'timeout':65000,'redirect':{'redirect':{'followRedirects':False}},
                 'response':{'response':{'fullResponse':True,'neverError':True,'responseFormat':'json'}}}
