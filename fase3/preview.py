@@ -35,7 +35,7 @@ def preview(receiver, downloads=None):
         if downloads and route.startswith('/entrega/') and '/' not in route[9:]:
             root = downloads
             name = route[9:]
-            if name.endswith(('.zip','.html','.md')):
+            if name == 'Informe-LogicGrit.pdf' or name.endswith(('.zip','.html','.md')):
                 extra.append(('Content-Disposition',f'attachment; filename="{name}"'))
         path = (root/name).resolve()
         if root == SITE and path.is_dir() and path.is_relative_to(root):
