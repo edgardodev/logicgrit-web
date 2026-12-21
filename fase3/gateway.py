@@ -40,13 +40,14 @@ def read_json(env):
 
 
 class Gateway:
-    def __init__(self, db, origins, *, mode='test', webhook='', secret='', storage_key=''):
+    def __init__(self, db, origins, *, mode='test', webhook='', secret='', storage_key='', allow_internal_webhook=False):
         if mode not in ('test', 'n8n') or not origins:
             raise ValueError('Intake configuration missing')
         self.trial = mode == 'test'
         if not self.trial:
             url = urlsplit(webhook)
-            if (url.scheme != 'https' or not url.hostname or url.username or url.fragment
+            internal_url = allow_internal_webhook and webhook == 'http://n8n:5678/webhook/logicgrit-intake-v1'
+            if ((url.scheme != 'https' and not internal_url) or not url.hostname or url.username or url.fragment
                     or min(len(secret), len(storage_key)) < 32 or secret == storage_key
                     or any(not origin.startswith('https://') for origin in origins)):
                 raise ValueError('Secure integration configuration required')
@@ -128,7 +129,8 @@ def configured():
         raise ValueError('Use an absolute path outside the web root')
     return Gateway(database, [os.environ['WEB_ORIGIN']], mode='n8n',
                    webhook=os.environ['N8N_INTAKE_URL'], secret=os.environ['N8N_TOKEN'],
-                   storage_key=os.environ['STORAGE_TOKEN'])
+                   storage_key=os.environ['STORAGE_TOKEN'],
+                   allow_internal_webhook=os.environ.get('LG_ALLOW_INTERNAL_WEBHOOK') == '1')
 
 
 def application(env, start):

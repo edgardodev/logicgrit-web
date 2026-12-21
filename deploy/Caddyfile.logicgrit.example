@@ -1,0 +1,23 @@
+# Append only after staging passes; do not replace BJC/Altiora blocks.
+logicgrit.com {
+  encode zstd gzip
+  @intake path /api/requests
+  handle @intake {
+    reverse_proxy lg-intake:8080 {
+      header_up X-LG-Client-IP {remote_host}
+    }
+  }
+  handle /api/* {
+    respond 404
+  }
+  handle {
+    reverse_proxy lg-web:80
+  }
+}
+www.logicgrit.com {
+  redir https://logicgrit.com{uri} permanent
+}
+crm.logicgrit.com {
+  header X-Robots-Tag "noindex, nofollow, noarchive"
+  reverse_proxy lg-crm:3000
+}
