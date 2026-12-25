@@ -27,13 +27,13 @@ SERVICES = {
                 'Everyone can see their next task and check previous decisions.')),
     'automation': ('sales',
         Service('automatizacion-empresarial-n8n', 'Automatización empresarial con n8n',
-                'Una solicitud de cotización puede pasar días sin respuesta en la bandeja de entrada.',
-                'Conectamos el correo con ventas y programamos una tarea de seguimiento.',
-                'Cada solicitud tiene un responsable y una fecha de respuesta.'),
+                '¿Pierdes oportunidades porque las solicitudes quedan sin respuesta?',
+                'Conectamos correo, formularios, CRM y agenda para registrar prospectos, asignar tareas y enviar alertas automáticamente.',
+                'Menos tareas manuales y mejor seguimiento de cada oportunidad.'),
         Service('business-process-automation-n8n', 'Business automation with n8n',
-                'A request for a quote can sit unanswered in your inbox for days.',
-                'We connect your inbox to your sales system and schedule a follow-up.',
-                'Every request has an owner and a due date.')),
+                'Are you losing opportunities because customer inquiries go unanswered?',
+                'We connect email, forms, CRM and calendars to capture leads, assign tasks and send alerts automatically.',
+                'Less manual work and better follow-up on every opportunity.')),
     'ai': ('documents',
         Service('inteligencia-artificial-empresas', 'Inteligencia artificial aplicada',
                 'Comparar facturas con órdenes de compra ocupa horas de revisión.',
@@ -114,7 +114,7 @@ def render(lang, routes=None):
             interest = 'quote'
         example = ''
         if demo:
-            label = 'Ver simulación' if es else 'View simulation'
+            label = 'Ver cómo funciona' if es else 'See how it works'
             example = f'<a href="#demo-{demo}" aria-label="{label} · {copy.title}">{icon("play")}{label}</a>'
         heading = copy.title
         if routes:
@@ -126,7 +126,6 @@ def render(lang, routes=None):
         <article class="svc-item" id="service-{key}" aria-labelledby="title-{key}">
           <div class="svc-visual" data-motion aria-hidden="true">
             {scene(key, lang)}
-            <small>{'Simulación' if es else 'Simulation'}</small>
           </div>
           <div class="svc-copy">
             <h3 id="title-{key}">{heading}</h3>

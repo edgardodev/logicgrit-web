@@ -128,7 +128,7 @@ def detail(lang, key, t):
                'ai':'automation','crm':'n8n','support':'software','agency':'software'}[key]
     graphic = 'automation' if key == 'n8n' else key
     demo = services.SERVICES[graphic][0]
-    action = (f'<a class="lg-action outline" href="/{lang}/#demo-{demo}">{t("Ver simulación","View simulation")}</a>'
+    action = (f'<a class="lg-action outline" href="/{lang}/#demo-{demo}">{t("Ver cómo funciona","See how it works")}</a>'
               if demo else '')
     steps = ''.join(f'<li><span>0{i}</span><h3>{heading}</h3><p>{text}</p></li>'
                     for i,(heading,text) in enumerate(item.steps,1))
@@ -138,7 +138,7 @@ def detail(lang, key, t):
       <div><a class="eyeline" href="/{lang}/#servicios">{t('Servicios','Services')}</a>
       <h1>{item.title}</h1><p>{item.problem}</p>
       <div class="lg-buttons"><a class="lg-action solid" href="#contacto">{t('Hablemos del proyecto','Discuss your project')} <span class="lg-arrow" aria-hidden="true"></span></a>{action}</div></div>
-      <div class="svc-visual" data-motion aria-hidden="true">{scene(graphic,lang)}<small>{t('Simulación','Simulation')}</small></div>
+      <div class="svc-visual" data-motion aria-hidden="true">{scene(graphic,lang)}</div>
     </div>
   </section>
   <section id="proceso" class="wrap detail-process">

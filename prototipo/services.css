@@ -15,7 +15,6 @@
 .svc-links a:hover {color:white;text-decoration:underline;text-underline-offset:.32em}
 .svc-links a + a svg {width:1.1em}
 .svc-visual {position:relative;display:grid;place-items:center;border:1px solid #193c57;border-radius:20px;overflow:hidden;margin-bottom:26px;padding:12px 0 20px;background:radial-gradient(ellipse at center,#0c559066,transparent 75%),radial-gradient(#59b2e428 1px,transparent 1px) center / 16px 16px,#061d33}
-.svc-visual small {position:absolute;bottom:10px;right:16px;font-size:.73rem;color:#a1c0da}
 .svc-visual svg {display:block;width:min(100%,480px);height:auto;overflow:visible}
 .svc-visual text {fill:#f0f9ff;font-weight:600;font-size:19px}
 .svc-visual .middle {text-anchor:middle}
@@ -59,5 +58,4 @@
 @media(max-width:420px) {
   .svc-links {gap:12px}
   .svc-links a {font-size:.85rem;gap:4px}
-  .svc-visual small {bottom:7px;right:12px;font-size:.69rem}
 }

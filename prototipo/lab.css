@@ -27,7 +27,7 @@
 .lab-menu [aria-pressed=true] svg,.lab-case[open] summary svg {color:var(--aqua)}
 .lab-menu button:hover,.lab-case summary:hover {background-color:#153a58}
 .lab-picker {display:none}
-/* Preserve the simulation label when the browser follows a case fragment. */
+/* Keep the process panel visible when the browser follows a case fragment. */
 .lab-ready .lab-panel {scroll-margin-top:74px}
 .lab-case {border-bottom:var(--edge)}
 .lab-panel {padding:clamp(20px,2.4vw,36px);background:radial-gradient(#49779e3d .9px, transparent 1px) center/18px 18px;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;gap:26px}

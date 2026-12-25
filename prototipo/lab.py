@@ -134,15 +134,15 @@ def render(lang):
   <div class="wrap">
     <div class="eyeline">LogicGrit Automation Lab</div>
     <h2 id="lab-title">{t('Elige un proceso.', 'Pick a process.')} <span>{t('Míralo en acción.', 'See it in action.')}</span></h2>
-    <p class="auto-lead">{t('Elige un caso para iniciar la simulación. Pulsa cualquier paso para detenerte en él.', 'Choose a case to start the simulation. Select any step to pause there.')}</p>
+    <p class="auto-lead">{t('Elige un proceso de negocio y descubre cómo automatizarlo. Pulsa cualquier paso para explorarlo.', 'Choose a business process and discover how to automate it. Select any step to explore it.')}</p>
     <div class="lab-shell">
       <div class="lab-toolbar">
-        <strong>{icon('route')} <span>{t('Simulación <i>interactiva</i>', '<i>Interactive</i> simulation')}</span></strong>
+        <strong>{icon('route')} <span>{t('Procesos <i>en acción</i>', 'Processes <i>in action</i>')}</span></strong>
         <span>{t('7 casos de negocio','7 business scenarios')}</span>
       </div>
       <div class="lab-console">{''.join(cases)}</div>
       <div class="lab-player" hidden>
-        <button type="button" class="lab-repeat" aria-label="{t('Reiniciar simulación','Restart simulation')}">{icon('reset')}</button>
+        <button type="button" class="lab-repeat" aria-label="{t('Reiniciar proceso','Restart process')}">{icon('reset')}</button>
         <div class="lab-seek" role="group" aria-label="{t('Explorar pasos','Explore steps')}">{tracks}</div>
       </div>
       <p class="lab-announcement" aria-live="polite" aria-atomic="true"></p>

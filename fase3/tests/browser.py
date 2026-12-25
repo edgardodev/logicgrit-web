@@ -77,6 +77,9 @@ def controls(t,lang,w):
         t.keyboard.press('Escape')
         assert t.locator('.lg-toggle:focus').count()
     assert t.evaluate('document.getAnimations().length')==0
+    assert t.locator('.svc-visual small').count()==0
+    assert t.locator('.svc-visual text').filter(has_text='n8n').count()==0
+    assert t.get_by_text('Simulación' if lang=='es' else 'Simulation',exact=False).count()==0
     nodes=t.locator('.orb-node')
     assert nodes.count()==5
     assert t.locator('.orb-demo button, .orb-controls, .orb-kicker, .auto-caption').count()==0
@@ -124,6 +127,8 @@ with sync_playwright() as pw:
                 t.goto(base+route(key,lang))
                 assert t.locator(f'[data-lang={other}]').get_attribute('href')==route(key,other)
                 assert t.locator('[name=service]').input_value()==key
+                assert t.locator('.svc-visual small').count()==0
+                assert t.locator('.svc-visual text').filter(has_text='n8n').count()==0
                 assert t.locator('html').get_attribute('lang')==lang
                 assert t.locator('#lg-nav a').first.get_attribute('href')==route(None,lang)+'#automatizacion'
                 for width in ([320,390,768,900,1024,1440] if w==1440 else [w]):

@@ -39,7 +39,7 @@ def scene(key, lang):
         body += signal('M104 112H174Q188 112 188 126V155Q188 169 202 169H321', True)
         body += (box(26, 77, 112, 69) + glyph(65, 94, 'mail', 34) +
                  text(82, 175, t('Correo', 'Email'), 'middle') +
-                 box(141, 86, 94, 52, 'focus', 22) + text(188, 119, 'n8n', 'middle accent'))
+                 box(141, 86, 94, 52, 'focus', 22) + text(188, 119, t('Flujo', 'Flow'), 'middle accent'))
         for y, name, label in [(29, 'crm', t('Ventas', 'Sales')), (141, 'cal', t('Agenda', 'Calendar'))]:
             body += box(289, y, 159, 56) + glyph(306, y+15, name, 26) + text(346, y+34, label)
     elif key == 'ai':
