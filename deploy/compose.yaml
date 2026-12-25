@@ -15,7 +15,7 @@ x-receiver: &receiver
   volumes:
     - lead_data:/data
 services:
-  web:
+  lg-web:
     build:
       context: ..
       dockerfile: deploy/Dockerfile.web
@@ -28,7 +28,7 @@ services:
     networks:
       edge:
         aliases: [lg-web]
-  intake:
+  lg-intake:
     <<: *receiver
     environment:
       WEB_ORIGIN: ${LG_WEB_ORIGIN:?set HTTPS origin}
@@ -38,7 +38,7 @@ services:
     networks:
       edge:
         aliases: [lg-intake]
-  storage:
+  lg-storage:
     <<: *receiver
     environment:
       LEADS_DB: /data/leads.sqlite
