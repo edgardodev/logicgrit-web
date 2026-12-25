@@ -37,8 +37,7 @@
 .auto-packet.a2 {--delay:-.48s}
 .auto-packet.b1 {--side:-1.5s}
 @keyframes auto-run {0% {stroke-dashoffset:9;opacity:0}10%,44% {opacity:1}50%,100% {stroke-dashoffset:-100;opacity:0}}
-.auto-caption {color:#91abc2;font-size:.84rem;margin:12px 0 28px;text-align:center}
-.auto-benefits {display:flex;gap:18px;justify-content:space-between;list-style:none;padding:0;margin:0}
+.auto-benefits {display:flex;gap:18px;justify-content:space-between;list-style:none;padding:0;margin:32px 0 0}
 .auto-benefits li {display:flex;align-items:center;gap:10px;line-height:1.4;font-size:clamp(.93rem,1.25vw,1.06rem)}
 .auto-benefits svg {color:var(--aqua)}
 @container(max-width:420px) {

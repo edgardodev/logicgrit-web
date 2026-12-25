@@ -1,4 +1,5 @@
 .orb-demo {container-type:inline-size;position:relative;isolation:isolate}
+.orb-demo:focus-visible {outline:2px solid var(--aqua);outline-offset:5px;border-radius:12px}
 .orb-stage {position:relative;aspect-ratio:660/500;background:radial-gradient(ellipse at center,#067be542 0,#06398236 36%,transparent 70%)}
 .orb-world {display:block;width:100%;height:100%;position:absolute;inset:0}
 .orb-run {animation:orb-loop 20s linear -3.5s infinite}
@@ -20,31 +21,26 @@
 .orb-core picture {width:77%;filter:drop-shadow(0 0 7px #00eaff35);animation:orb-float 4.5s ease-in-out infinite}
 .orb-core img {display:block;width:100%;height:auto;mask-image:radial-gradient(circle,#000 60%,transparent 72%)}
 @keyframes orb-float {50%{transform:translateY(-1cqw)}}
-.orb-demo button {display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:clamp(.82rem,2.25cqw,1rem);font-weight:600;color:#e5f6ff;background:linear-gradient(120deg,#0e3554,#071a31);border:1px solid #2d6689;cursor:pointer;transition:box-shadow .3s,border-color .3s,background .3s}
-.orb-demo button svg {display:block;width:1.4em;height:1.4em;fill:none;stroke:var(--cyan);stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.orb-node {display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:clamp(.82rem,2.25cqw,1rem);font-weight:600;color:#e5f6ff;background:linear-gradient(120deg,#0e3554,#071a31);border:1px solid #2d6689;transition:box-shadow .3s,border-color .3s,background .3s}
+.orb-node svg {display:block;width:1.4em;height:1.4em;fill:none;stroke:var(--cyan);stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
 .orb-node {position:absolute;transform:translate(-50%,-50%);padding:0 2.35cqw;min-height:clamp(44px,7.4cqw,52px);border-radius:14px;box-shadow:0 4px 14px #020e216b,inset 0 1px 8px #0068cb18}
 .orb-node:nth-child(1){left:19.4%;top:22.6%}
 .orb-node:nth-child(2){left:65.6%;top:11.4%}
 .orb-node:nth-child(3){left:84.24%;top:44.6%}
 .orb-node:nth-child(4){left:68.64%;top:84%}
 .orb-node:nth-child(5){left:20%;top:77%}
-.orb-demo button:hover {border-color:var(--cyan)}
-.orb-demo .orb-node[aria-pressed=true] {border-color:#51ffef;background:linear-gradient(120deg,#075561,#042738);box-shadow:0 0 8px #09feef56,0 0 33px #09feef36,inset 0 0 20px #03e9ff24}
-.orb-node[aria-pressed=true] svg {stroke:var(--aqua)}
-.orb-foot {display:flex;align-items:center;justify-content:space-between;gap:14px;width:90%;margin:auto;min-height:80px;padding:12px 0;border-top:1px solid #265271}
-.orb-kicker {display:flex;gap:12px;align-items:center;color:var(--aqua);font:600 .74rem/1.4 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
-.orb-kicker::before {content:"";width:6px;height:6px;border-radius:50%;background:var(--aqua);box-shadow:0 0 11px #24efd9}
-.orb-count {color:#90b7d7;letter-spacing:.04em}
+.orb-demo .orb-node.active {border-color:#51ffef;background:linear-gradient(120deg,#075561,#042738);box-shadow:0 0 8px #09feef56,0 0 33px #09feef36,inset 0 0 20px #03e9ff24}
+.orb-node.active svg {stroke:var(--aqua)}
+.orb-foot {display:flex;align-items:center;justify-content:flex-start;gap:14px;width:90%;margin:auto;min-height:80px;padding:12px 0;border-top:1px solid #265271}
 #orb-status {margin:6px 0 0;padding:0;list-style:none;color:#c3d8e9;font-size:.94rem;line-height:1.42}
-#orb-status strong {color:white}
-#orb-status strong::after {content:' · '}
-.orb-controls {display:flex;gap:5px;flex:none}
-.orb-controls button {border-radius:50%;width:37px;height:37px;padding:0;background:#062039; border-color:#2c5776}
-.orb-controls button svg {width:17px;height:17px;stroke:white}
+#orb-status strong {display:block;color:var(--aqua);font-size:1rem;margin-bottom:4px}
+.orb-ready:not(.orb-static) #orb-status {display:grid}
+.orb-ready:not(.orb-static) #orb-status li {grid-area:1/1;visibility:hidden}
+.orb-ready:not(.orb-static) #orb-status li.active {visibility:visible}
+.orb-static #orb-status li+li, .orb-demo:not(.orb-ready) #orb-status li+li {margin-top:10px}
 .orb-demo:not(.orb-running) .orb-stage *,.orb-demo:not(.orb-running) .orb-stage *::after,.orb-demo:not(.orb-running) .orb-stage *::before {animation-play-state:paused}
 @container (max-width:560px) {
  .orb-foot {width:100%;min-height:100px}
- .orb-controls button {width:34px;height:34px}
  #orb-status {font-size:.87rem}
  .orb-node {border-radius:11px}
 }
@@ -52,9 +48,7 @@
  .orb-demo .orb-node {font-size:clamp(.7rem,3.16cqw,.8rem);line-height:1.1;min-height:44px;gap:3px;flex-direction:column;padding:4px 1.7cqw}
  .orb-stage {margin:12px auto 18px}
  .orb-foot {display:block;position:relative;min-height:104px}
- .orb-kicker {height:34px;gap:7px;font-size:.66rem}
- .orb-controls {position:absolute;right:0;top:12px}
- #orb-status {margin-top:10px}
+ #orb-status {margin-top:0}
 }
 .orb-node {animation:orb-hover 4.5s ease-in-out infinite}
 .orb-node:nth-child(2) {animation-delay:-2s}
@@ -62,9 +56,10 @@
 .orb-node:nth-child(4) {animation-delay:-3.1s}
 .orb-node:nth-child(5) {animation-delay:-1.6s}
 @keyframes orb-hover {50%{translate:0 -.95cqw}}
-.orb-node[aria-pressed=true]::after {content:"";position:absolute;inset:-1px;border-radius:inherit;border:1px solid var(--aqua);animation:orb-echo 2.1s ease-out infinite;pointer-events:none}
+.orb-node.active::after {content:"";position:absolute;inset:-1px;border-radius:inherit;border:1px solid var(--aqua);animation:orb-echo 2.1s ease-out infinite;pointer-events:none}
 @keyframes orb-echo {from{scale:1;opacity:.7}to{scale:1.18;opacity:0}}
 .orb-core::before {background:conic-gradient(transparent 4%,#20fff6 24%,transparent 24.5%,transparent 36%,#109bff 45%,transparent 48%,transparent 62%,#20fff6 86%,transparent 86.5%);mask:radial-gradient(closest-side,transparent 97%,#000 98%);animation:orb-spin 20s linear infinite}
+.orb-message {width:100%}
 .orb-ready .orb-message {min-height:67px;display:flex;flex-direction:column;justify-content:center}
 @container (max-width:440px) {
  .orb-ready .orb-message {justify-content:flex-start;min-height:86px}
@@ -73,3 +68,7 @@
 .orb-signal path.active {animation:orb-signal 1.4s linear infinite}
 .orb-signal path:first-child {animation-direction:reverse}
 @keyframes orb-signal {0%{stroke-dashoffset:-38;opacity:0}24%,74%{opacity:1}100%{stroke-dashoffset:-96;opacity:0}}
+
+@media (prefers-reduced-motion: reduce) {
+ .orb-demo .orb-stage *, .orb-demo .orb-stage *::before, .orb-demo .orb-stage *::after {animation:none!important;transition:none!important}
+}

@@ -4,58 +4,46 @@
   const nodes = [...orbit.querySelectorAll('.orb-node')];
   const signals = orbit.querySelectorAll('.orb-signal path');
   const wires = orbit.querySelectorAll('.orb-link');
-  const status = orbit.querySelector('#orb-status');
-  const steps = [...status.children];
-  const controls = orbit.querySelector('.orb-controls');
-  const [prev, next] = controls.querySelectorAll('button');
-  const count = orbit.querySelector('.orb-count');
+  const steps = [...orbit.querySelector('#orb-status').children];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  let step = 0, visible = true, interval;
+  let step = 0, visible = true, hovered = false, focused = false, interval;
 
   function select(index) {
     step = (index + nodes.length) % nodes.length;
-    count.textContent = '0' + (step + 1) + ' / 0' + nodes.length;
+    const staticView = reduce.matches;
+    orbit.classList.toggle('orb-static', staticView);
     nodes.forEach((node, i) => {
-      node.setAttribute('aria-pressed', String(step === i));
-      signals[i].classList.toggle('active', step === i);
-      wires[i].classList.toggle('active', step === i);
-      steps[i].hidden = step !== i;
+      const active = !staticView && step === i;
+      node.classList.toggle('active', active);
+      signals[i].classList.toggle('active', active);
+      wires[i].classList.toggle('active', active);
+      steps[i].classList.toggle('active', active);
+      if (staticView || active) steps[i].removeAttribute('aria-hidden');
+      else steps[i].setAttribute('aria-hidden', 'true');
     });
   }
   function syncPlayback() {
     clearInterval(interval);
-    const active = !reduce.matches && !document.hidden && visible;
+    const active = !reduce.matches && !document.hidden && visible && !hovered && !focused;
     orbit.classList.toggle('orb-running', active);
-    status.setAttribute('aria-live', reduce.matches ? 'polite' : 'off');
     if (active) interval = setInterval(() => select(step + 1), 4200);
   }
-  function manual(index) {
-    select(index);
-    // Give the selected message a full interval without restarting the animation.
-    syncPlayback();
-  }
-  nodes.forEach((node, index) => {
-    node.disabled = false;
-    node.addEventListener('click', () => manual(index));
-    node.addEventListener('keydown', event => {
-      const delta = { ArrowLeft:-1, ArrowRight:1 }[event.key];
-      if (!delta) return;
-      event.preventDefault();
-      manual(index + delta);
-      nodes[step].focus();
-    });
-  });
-  prev.addEventListener('click', () => manual(step - 1));
-  next.addEventListener('click', () => manual(step + 1));
-  reduce.addEventListener('change', syncPlayback);
+  reduce.addEventListener('change', () => { select(step); syncPlayback(); });
   document.addEventListener('visibilitychange', syncPlayback);
+  orbit.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse') { hovered = true; syncPlayback(); }
+  });
+  orbit.addEventListener('pointerleave', () => { hovered = false; syncPlayback(); });
+  orbit.addEventListener('focusin', () => { focused = true; syncPlayback(); });
+  orbit.addEventListener('focusout', event => {
+    if (!orbit.contains(event.relatedTarget)) { focused = false; syncPlayback(); }
+  });
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       syncPlayback();
     }, { threshold: 0.1 }).observe(orbit);
   }
-  controls.hidden = false;
   orbit.classList.add('orb-ready');
   select(0);
   syncPlayback();

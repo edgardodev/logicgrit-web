@@ -78,11 +78,9 @@ def controls(t,lang,w):
         assert t.locator('.lg-toggle:focus').count()
     assert t.evaluate('document.getAnimations().length')==0
     nodes=t.locator('.orb-node')
-    for i in range(5):
-        nodes.nth(i).click()
-        assert nodes.nth(i).get_attribute('aria-pressed')=='true'
-    t.locator('.orb-controls button').last.click()
-    assert nodes.first.get_attribute('aria-pressed')=='true'
+    assert nodes.count()==5
+    assert t.locator('.orb-demo button, .orb-controls, .orb-kicker, .auto-caption').count()==0
+    assert t.locator('#orb-status li:visible').count()==5
     for i,key in enumerate(['support','sales','documents','orders','appointments','sync','software']):
         if w>975:
             t.locator('.lab-menu button').nth(i).click()
@@ -133,6 +131,18 @@ with sync_playwright() as pw:
                     assert t.evaluate('document.documentElement.scrollWidth')==width,(width,lang,key)
             print(lang,w,'form, links, navigation and controls OK',flush=True)
             t.close()
+    for lang in ('es','en'):
+        t=b.new_page(viewport={'width':1440,'height':900},reduced_motion='no-preference')
+        watch(t)
+        t.goto(base+route(None,lang))
+        t.locator('.orb-demo').scroll_into_view_if_needed()
+        t.mouse.move(0,0)
+        t.locator('.orb-running').wait_for()
+        t.locator('#orb-status li').nth(1).wait_for(state='visible',timeout=9000)
+        assert t.locator('.orb-node').nth(1).evaluate("el=>el.classList.contains('active')")
+        assert t.locator('.orb-signal path').nth(1).evaluate("el=>el.classList.contains('active')")
+        assert t.locator('#orb-status li:visible').count()==1
+        t.close()
     t=b.new_page(java_script_enabled=False)
     watch(t)
     for lang in ('es','en'):

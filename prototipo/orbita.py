@@ -1,7 +1,7 @@
 from math import cos, sin, pi
 from random import Random
 
-# Five stages of the same imaginary appointment, shown in the same order as the controls.
+# Five stages of the same imaginary appointment, shown in the order of the workflow.
 NODES = [
     ('WhatsApp','WhatsApp','Entrada','Input','Una persona pide cita por WhatsApp.','A customer requests an appointment on WhatsApp.', 'M20.5 11.8a8.6 8.6 0 0 1-12.6 7.6L3 21l1.5-4.8a8.6 8.6 0 1 1 16-4.4ZM9 8l1.3 2.2-1 1c.6 1.5 1.9 2.7 3.6 3.4l1-1 2.2 1.1c0 1.9-1.2 2.2-2.7 1.9-3-.7-5.8-3.6-6-6.3Q7 8 9 8Z'),
     ('IA','AI','Interpretación','Interpretation','La IA identifica el servicio y la fecha.','AI identifies the service and preferred date.', 'M10 4c.6 6 2.5 8 8 8.5-5.5.7-7.4 2.5-8 8.5-.6-6-2.5-7.8-8-8.5C7.5 12 9.4 10 10 4ZM18 2v6m-3-3h6m-2 12v4m-2-2h4'),
@@ -70,25 +70,21 @@ def _world():
 
 def render(lang):
     e = int(lang == 'en')
-    title,simulation,previous,forward = (('Órbita Operativa','Simulación','Paso anterior','Paso siguiente'), ('Operational Orbit','Simulation','Previous step','Next step'))[e]
-    buttons=[]
+    title = ('Órbita Operativa', 'Operational Orbit')[e]
+    nodes=[]
     copy=[]
     for i,row in enumerate(NODES):
         name,stage,body,d = row[e],row[e+2],row[e+4],row[6]
-        buttons.append(f'''<button type="button" class="orb-node" aria-label="{i+1}. {name} · {stage}" aria-pressed="{'true' if not i else 'false'}" aria-controls="orb-status" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="{d}"/></svg>{name}</button>''')
+        nodes.append(f'''<div class="orb-node"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="{d}"/></svg>{name}</div>''')
         copy.append(f'<li><strong>{stage}</strong> {body}</li>')
-    return f'''<section class="orb-demo" aria-label="{title} · {simulation}">
+    return f'''<section class="orb-demo" aria-label="{title}" tabindex="0">
        <div class="orb-stage">
            {_world()}
            <div class="orb-core" aria-hidden="true"><picture><source srcset="../assets/logicgrit-mark.webp" type="image/webp"><img src="../assets/logicgrit-mark.png" alt="" width="132" height="132"></picture></div>
-           <div class="orb-nodes">{''.join(buttons)}</div>
+           <div class="orb-nodes" aria-hidden="true">{''.join(nodes)}</div>
        </div>
        <div class="orb-foot">
-           <div class="orb-message"><span class="orb-kicker">{simulation} <span class="orb-count"></span></span>
+           <div class="orb-message">
            <ol id="orb-status" aria-live="off">{''.join(copy)}</ol></div>
-           <div class="orb-controls" hidden>
-             <button type="button" aria-label="{previous}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-             <button type="button" aria-label="{forward}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-           </div>
        </div>
    </section>'''

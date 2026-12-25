@@ -88,6 +88,5 @@ def render(lang):
       <p>{t('El sistema reúne los datos de Alba, verifica existencias y asigna la consulta a ventas con un recordatorio para hoy.', 'The system gathers Alba’s details, checks stock and assigns the inquiry to sales with a reminder for today.')}</p>
     </article>
   </div>
-  <div class="auto-caption">{t('Simulación de una solicitud comercial', 'Sales inquiry simulation')}</div>
   <ul class="auto-benefits">{''.join(f'<li>{icon(kind)}{label}</li>' for kind, label in benefits)}</ul>
 </section>"""
