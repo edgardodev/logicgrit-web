@@ -1,14 +1,18 @@
 from math import cos, sin, pi
 from random import Random
 
-# Five stages of the same imaginary appointment, shown in the order of the workflow.
+# Two possible intake channels followed by the shared appointment workflow.
 NODES = [
     ('WhatsApp','WhatsApp','Entrada','Input','Una persona pide cita por WhatsApp.','A customer requests an appointment on WhatsApp.', 'M20.5 11.8a8.6 8.6 0 0 1-12.6 7.6L3 21l1.5-4.8a8.6 8.6 0 1 1 16-4.4ZM9 8l1.3 2.2-1 1c.6 1.5 1.9 2.7 3.6 3.4l1-1 2.2 1.1c0 1.9-1.2 2.2-2.7 1.9-3-.7-5.8-3.6-6-6.3Q7 8 9 8Z'),
+    ('Correo','Email','Otro canal de entrada','Another intake channel','El cliente también puede solicitar una cita por correo electrónico.','The customer can also request an appointment by email.', 'M3 4h18v16H3zM3 5l9 8 9-8'),
     ('IA','AI','Interpretación','Interpretation','La IA identifica el servicio y la fecha.','AI identifies the service and preferred date.', 'M10 4c.6 6 2.5 8 8 8.5-5.5.7-7.4 2.5-8 8.5-.6-6-2.5-7.8-8-8.5C7.5 12 9.4 10 10 4ZM18 2v6m-3-3h6m-2 12v4m-2-2h4'),
     ('Agenda','Calendar','Ejecución','Action','La agenda reserva el horario elegido.','The calendar books the selected time.', 'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM7 3v4m10-4v4M3 10h18M9 15l2 2 4-4'),
     ('CRM','CRM','Registro','Record','El CRM actualiza la ficha del cliente.','The CRM updates the customer record.', 'M20 6a8 3 0 1 1-16 0 8 3 0 1 1 16 0ZM4 6v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0'),
     ('Confirmación','Confirmed','Resultado','Outcome','El cliente recibe la confirmación de su cita.','The customer receives a booking confirmation.', 'M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9ZM7.5 12l3 3 6-6'),
 ]
+
+NODE_POSITIONS = ((128,128), (330,48), (532,128), (542,350), (330,452), (128,350))
+
 
 def _sky():
     # Stable coordinates keep the celestial background identical between locales.
@@ -43,7 +47,7 @@ def _track(n, rx, ry, angle, start):
 
 def _world():
     rails=''.join(_track(i,*p) for i,p in enumerate([(309,144,-23,175),(301,169,23,560),(264,211,-9,810)]))
-    spokes=''.join(f'<path class="orb-link" d="M330 250 L{x} {y}"/>' for x,y in [(128,113),(433,57),(556,223),(453,420),(132,385)])
+    spokes=''.join(f'<path class="orb-link" d="M330 250 L{x} {y}"/>' for x,y in NODE_POSITIONS)
     return f'''<svg class="orb-world" viewBox="0 0 660 500" aria-hidden="true" focusable="false">
     <defs>
         <linearGradient id="orb-spectrum" x1="0" x2="1" y1="0" y2="1">
@@ -59,7 +63,7 @@ def _world():
     </g>
     {rails}
     <g class="orb-signal" fill="none" stroke="#acfff4" stroke-width="3.2" stroke-linecap="round">
-        {''.join(f'<path d="M330 250 L{x} {y}" pathLength="100"/>' for x,y in [(128,113),(433,57),(556,223),(453,420),(132,385)])}
+        {''.join(f'<path d="M330 250 L{x} {y}" pathLength="100"/>' for x,y in NODE_POSITIONS)}
     </g>
     <g class="orb-gear" fill="none">
         <circle cx="330" cy="250" r="127" stroke="#0bbaff" stroke-dasharray="1 5" stroke-width="4" opacity=".55"/>

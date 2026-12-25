@@ -127,7 +127,7 @@ def detail(lang, key, t):
     related = {'software':'web','automation':'n8n','n8n':'automation','web':'crm',
                'ai':'automation','crm':'n8n','support':'software','agency':'software'}[key]
     graphic = 'automation' if key == 'n8n' else key
-    demo = services.SERVICES[graphic][0]
+    demo = 'supplier-email' if key == 'n8n' else services.SERVICES[graphic][0]
     action = (f'<a class="lg-action outline" href="/{lang}/#demo-{demo}">{t("Ver cómo funciona","See how it works")}</a>'
               if demo else '')
     steps = ''.join(f'<li><span>0{i}</span><h3>{heading}</h3><p>{text}</p></li>'

@@ -24,11 +24,12 @@
 .orb-node {display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:clamp(.82rem,2.25cqw,1rem);font-weight:600;color:#e5f6ff;background:linear-gradient(120deg,#0e3554,#071a31);border:1px solid #2d6689;transition:box-shadow .3s,border-color .3s,background .3s}
 .orb-node svg {display:block;width:1.4em;height:1.4em;fill:none;stroke:var(--cyan);stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
 .orb-node {position:absolute;transform:translate(-50%,-50%);padding:0 2.35cqw;min-height:clamp(44px,7.4cqw,52px);border-radius:14px;box-shadow:0 4px 14px #020e216b,inset 0 1px 8px #0068cb18}
-.orb-node:nth-child(1){left:19.4%;top:22.6%}
-.orb-node:nth-child(2){left:65.6%;top:11.4%}
-.orb-node:nth-child(3){left:84.24%;top:44.6%}
-.orb-node:nth-child(4){left:68.64%;top:84%}
-.orb-node:nth-child(5){left:20%;top:77%}
+.orb-node:nth-child(1){left:19.394%;top:25.6%}
+.orb-node:nth-child(2){left:50%;top:9.6%}
+.orb-node:nth-child(3){left:80.606%;top:25.6%}
+.orb-node:nth-child(4){left:82.121%;top:70%}
+.orb-node:nth-child(5){left:50%;top:90.4%}
+.orb-node:nth-child(6){left:19.394%;top:70%}
 .orb-demo .orb-node.active {border-color:#51ffef;background:linear-gradient(120deg,#075561,#042738);box-shadow:0 0 8px #09feef56,0 0 33px #09feef36,inset 0 0 20px #03e9ff24}
 .orb-node.active svg {stroke:var(--aqua)}
 .orb-foot {display:flex;align-items:center;justify-content:flex-start;gap:14px;width:90%;margin:auto;min-height:80px;padding:12px 0;border-top:1px solid #265271}
@@ -55,6 +56,7 @@
 .orb-node:nth-child(3) {animation-delay:-1.2s}
 .orb-node:nth-child(4) {animation-delay:-3.1s}
 .orb-node:nth-child(5) {animation-delay:-1.6s}
+.orb-node:nth-child(6) {animation-delay:-2.7s}
 @keyframes orb-hover {50%{translate:0 -.95cqw}}
 .orb-node.active::after {content:"";position:absolute;inset:-1px;border-radius:inherit;border:1px solid var(--aqua);animation:orb-echo 2.1s ease-out infinite;pointer-events:none}
 @keyframes orb-echo {from{scale:1;opacity:.7}to{scale:1.18;opacity:0}}
@@ -66,7 +68,7 @@
 }
 .orb-signal path {opacity:0;stroke-dasharray:5 95}
 .orb-signal path.active {animation:orb-signal 1.4s linear infinite}
-.orb-signal path:first-child {animation-direction:reverse}
+.orb-signal path:nth-child(-n+2) {animation-direction:reverse}
 @keyframes orb-signal {0%{stroke-dashoffset:-38;opacity:0}24%,74%{opacity:1}100%{stroke-dashoffset:-96;opacity:0}}
 
 @media (prefers-reduced-motion: reduce) {

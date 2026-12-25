@@ -27,13 +27,13 @@ SERVICES = {
                 'Everyone can see their next task and check previous decisions.')),
     'automation': ('sales',
         Service('automatizacion-empresarial-n8n', 'Automatización empresarial con n8n',
-                '¿Pierdes oportunidades porque las solicitudes quedan sin respuesta?',
-                'Conectamos correo, formularios, CRM y agenda para registrar prospectos, asignar tareas y enviar alertas automáticamente.',
-                'Menos tareas manuales y mejor seguimiento de cada oportunidad.'),
+                '¿Se acumulan correos de clientes, proveedores y facturas sin asignar?',
+                'Conectamos tus herramientas para clasificar mensajes, guardar documentos, registrar prospectos y enviar alertas al equipo adecuado.',
+                'Menos trabajo manual, documentos organizados y seguimiento oportuno.'),
         Service('business-process-automation-n8n', 'Business automation with n8n',
-                'Are you losing opportunities because customer inquiries go unanswered?',
-                'We connect email, forms, CRM and calendars to capture leads, assign tasks and send alerts automatically.',
-                'Less manual work and better follow-up on every opportunity.')),
+                'Are customer inquiries, supplier emails and invoices piling up without an owner?',
+                'We connect your tools to classify emails, save documents, capture leads and notify the right team.',
+                'Less manual work, organized documents and timely follow-up.')),
     'ai': ('documents',
         Service('inteligencia-artificial-empresas', 'Inteligencia artificial aplicada',
                 'Comparar facturas con órdenes de compra ocupa horas de revisión.',
@@ -116,6 +116,9 @@ def render(lang, routes=None):
         if demo:
             label = 'Ver cómo funciona' if es else 'See how it works'
             example = f'<a href="#demo-{demo}" aria-label="{label} · {copy.title}">{icon("play")}{label}</a>'
+        if key == 'automation':
+            label = 'Ver gestión de correos' if es else 'See email management'
+            example += f'<a href="#demo-supplier-email">{icon("mail")}{label}</a>'
         heading = copy.title
         if routes:
             heading = f'<a href="{routes[key]}">{copy.title} {icon("arrow")}</a>'

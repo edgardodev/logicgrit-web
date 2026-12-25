@@ -81,10 +81,11 @@ def controls(t,lang,w):
     assert t.locator('.svc-visual text').filter(has_text='n8n').count()==0
     assert t.get_by_text('Simulación' if lang=='es' else 'Simulation',exact=False).count()==0
     nodes=t.locator('.orb-node')
-    assert nodes.count()==5
+    assert nodes.count()==6
+    assert nodes.nth(1).inner_text()==('Correo' if lang=='es' else 'Email')
     assert t.locator('.orb-demo button, .orb-controls, .orb-kicker, .auto-caption').count()==0
-    assert t.locator('#orb-status li:visible').count()==5
-    for i,key in enumerate(['support','sales','documents','orders','appointments','sync','software']):
+    assert t.locator('#orb-status li:visible').count()==6
+    for i,key in enumerate(['support','sales','supplier-email','documents','orders','appointments','sync','software']):
         if w>975:
             t.locator('.lab-menu button').nth(i).click()
         else:
@@ -94,6 +95,8 @@ def controls(t,lang,w):
         for v in (0,1):
             panel.locator('.lab-options button').nth(v).click()
             assert panel.locator('.lab-waiting').count()==2
+            if key=='supplier-email':
+                assert ('F-204' if v==0 else ('OC-032' if lang=='es' else 'PO-032')) in panel.locator('.lab-station').first.inner_text()
             for index in [0,1,2]:
                 t.locator('.lab-seek button').nth(index).click()
                 assert 'lab-active' in panel.locator('.lab-station').nth(index).get_attribute('class')
@@ -152,7 +155,7 @@ with sync_playwright() as pw:
     watch(t)
     for lang in ('es','en'):
         t.goto(base+route(None,lang))
-        assert t.locator('.lab-case summary').count()==7
+        assert t.locator('.lab-case summary').count()==8
         assert t.locator('.svc-item').count()==7
         assert t.locator('form button').is_disabled()
     t.close()
