@@ -49,7 +49,7 @@ a,button {touch-action:manipulation}
 .lg-copy {position:relative; z-index:1; animation:lg-in .75s ease-out}
 .eyeline {display:flex; align-items:center; gap:12px; color:var(--aqua); font-size:clamp(.71rem,.92vw,.81rem); font-weight:700; letter-spacing:.14em; text-transform:uppercase}
 .eyeline::before {content:""; width:34px; height:2px; background:var(--aqua); box-shadow:0 0 14px #24efd96e}
-.lg-copy h1 {font-size:clamp(3rem,5.6vw,4.86rem); line-height:1.025; letter-spacing:-.055em; margin:25px 0; font-weight:700}
+.lg-copy h1 {font-size:clamp(2.55rem,4.65vw,4.2rem); line-height:1.065; letter-spacing:-.055em; margin:25px 0; font-weight:700}
 .lg-copy h1 span {background:linear-gradient(104deg,#4398ff 0%,#19d7fb 48%,#27f3d5 95%); color:transparent; background-clip:text; -webkit-background-clip:text; padding-bottom:.1em}
 .lg-copy p {font-size:clamp(1.05rem,1.4vw,1.23rem); line-height:1.58; letter-spacing:.002em; color:#bdd1e5; max-width:44ch}
 .lg-buttons {gap:14px; margin-top:32px; flex-wrap:wrap}
@@ -93,7 +93,7 @@ a,button {touch-action:manipulation}
   .lg-toggle[aria-expanded=true] span:last-child {transform:translateY(-4px) rotate(-45deg)}
   .lg-stage {grid-template-columns:minmax(0,1fr); padding:52px 0 32px; gap:22px}
   .lg-copy {text-align:center}
-  .lg-copy h1 {font-size:clamp(2.5rem,9.4vw,4.6rem)}
+  .lg-copy h1 {font-size:clamp(2.35rem,7.8vw,4.2rem)}
   .lg-copy p {margin-inline:auto}
   .lg-copy .eyeline,.lg-buttons {justify-content:center}
   .orbit-area {width:100%; max-width:610px; margin:auto}
@@ -116,7 +116,7 @@ a,button {touch-action:manipulation}
   .lg-stage {padding:38px 0 20px; gap:14px}
   .lg-copy .eyeline {font-size:.66rem; letter-spacing:.11em}
   .lg-copy .eyeline::before {width:22px}
-  .lg-copy h1 {font-size:11.7vw; margin:18px 0}
+  .lg-copy h1 {font-size:clamp(1.9rem,8.4vw,3.15rem); margin:18px 0}
   .lg-copy p {font-size:1rem; line-height:1.48}
   .lg-buttons {gap:8px; margin-top:21px}
   .lg-buttons .lg-action {padding:0 10px; font-size:.82rem; min-height:47px; gap:5px}

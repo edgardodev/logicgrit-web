@@ -17,14 +17,14 @@ class Service:
 # Each pair shares a stable ID across the navigation, inquiry form and demos.
 SERVICES = {
     'software': ('software',
-        Service('software-a-medida', 'Software a medida',
-                '¿Qué orden falta por aprobar? Con varias hojas de cálculo es difícil saberlo.',
-                'Creamos una aplicación que reúne solicitudes, responsables y aprobaciones.',
-                'Cada persona ve qué tiene pendiente y puede consultar el historial.'),
+        Service('software-a-medida', 'Desarrollo de software a medida',
+                'Cada negocio trabaja de una manera distinta. Tu software debe adaptarse a ti, no al revés.',
+                'Desarrollamos aplicaciones, sistemas de gestión, portales y plataformas empresariales desde la idea hasta su puesta en marcha.',
+                'Organiza tu operación, centraliza la información y añade nuevas funciones cuando crezca tu negocio.'),
         Service('custom-software-development', 'Custom software development',
-                'Which work order still needs approval? It’s hard to tell across several spreadsheets.',
-                'We build an app that tracks requests, owners and approvals in one place.',
-                'Everyone can see their next task and check previous decisions.')),
+                'Every business works differently. Your software should adapt to you, not the other way around.',
+                'We develop custom applications, management systems, portals and business platforms from idea to launch.',
+                'Organize operations, centralize information and add new features as your business grows.')),
     'automation': ('sales',
         Service('automatizacion-empresarial-n8n', 'Automatización empresarial con n8n',
                 '¿Se acumulan correos de clientes, proveedores y facturas sin asignar?',
@@ -44,14 +44,14 @@ SERVICES = {
                 'We use AI to read documents and flag quantities that don’t match.',
                 'Your team can focus on discrepancies before approving payment.')),
     'web': ('orders',
-        Service('desarrollo-web-saas', 'Desarrollo web y SaaS',
-                'Tus clientes tienen que llamar para consultar existencias o seguir un pedido.',
-                'Diseñamos tiendas y plataformas por suscripción conectadas al inventario.',
-                'El cliente puede consultar la disponibilidad y seguir su compra desde su cuenta.'),
-        Service('web-and-saas-development', 'Web and SaaS development',
-                'Customers have to call to check stock or track an order.',
-                'We build online stores and subscription platforms connected to your inventory.',
-                'Customers can check availability and track purchases from their accounts.')),
+        Service('desarrollo-web-saas', 'Páginas web premium y desarrollo web',
+                'Tu página web es la primera impresión que muchos clientes tienen de tu empresa.',
+                'Creamos sitios corporativos, landing pages y tiendas online con un diseño propio, inspirado en tu identidad de marca.',
+                'Una web atractiva, adaptable a móviles y preparada para recibir consultas y posicionarse en buscadores.'),
+        Service('web-and-saas-development', 'Premium web design and development',
+                'Your website is often a customer’s first impression of your business.',
+                'We design corporate websites, landing pages and online stores with a distinctive look inspired by your brand.',
+                'A distinctive, mobile-friendly website built to generate inquiries and support search visibility.')),
     'crm': ('sync',
         Service('integracion-crm-erp', 'CRM e integraciones',
                 'Ventas cierra un trato y operaciones sigue esperando los datos del cliente.',
@@ -104,7 +104,8 @@ def render(lang, routes=None):
     es = lang == 'es'
     title = '¿Qué necesita <span>tu empresa?</span>' if es else 'What does <span>your business need?</span>'
     rows = []
-    for key, (demo, spanish, english) in SERVICES.items():
+    for key in ('software', 'web', 'automation', 'ai', 'crm', 'support', 'agency'):
+        demo, spanish, english = SERVICES[key]
         copy = spanish if es else english
         if key == 'agency':
             action = 'Proponer una alianza' if es else 'Partner with us'
@@ -116,9 +117,22 @@ def render(lang, routes=None):
         if demo:
             label = 'Ver cómo funciona' if es else 'See how it works'
             example = f'<a href="#demo-{demo}" aria-label="{label} · {copy.title}">{icon("play")}{label}</a>'
+        if key == 'web':
+            label = 'Ver ejemplo de tienda' if es else 'See store example'
+            example = f'<a href="#demo-orders">{icon("play")}{label}</a>'
         if key == 'automation':
             label = 'Ver gestión de correos' if es else 'See email management'
             example += f'<a href="#demo-supplier-email">{icon("mail")}{label}</a>'
+        features = {
+            'software': (('Sistemas de gestión y CRM', 'Aplicaciones web y portales', 'Plataformas SaaS e integraciones'),
+                         ('Management systems and CRM', 'Web applications and portals', 'SaaS platforms and integrations')),
+            'web': (('Diseño adaptado a tu marca', 'Web corporativa, landing pages y tiendas', 'Experiencia móvil y SEO técnico'),
+                    ('Design tailored to your brand', 'Corporate sites, landing pages and stores', 'Mobile experience and technical SEO')),
+        }.get(key)
+        feature_list = ''
+        if features:
+            items = ''.join(f'<li>{icon("check")}{label}</li>' for label in features[0 if es else 1])
+            feature_list = f'<ul class="svc-features">{items}</ul>'
         heading = copy.title
         if routes:
             heading = f'<a href="{routes[key]}">{copy.title} {icon("arrow")}</a>'
@@ -133,6 +147,7 @@ def render(lang, routes=None):
           <div class="svc-copy">
             <h3 id="title-{key}">{heading}</h3>
             <p>{copy.problem} {copy.solution}</p>
+            {feature_list}
             <p class="svc-outcome">{icon('ok')}{copy.benefit}</p>
             <div class="svc-links">
               <a href="#contacto" data-interest="{interest}" data-service="{key}" aria-label="{action} · {copy.title}">{action}{icon('arrow')}</a>

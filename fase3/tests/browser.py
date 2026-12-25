@@ -77,6 +77,8 @@ def controls(t,lang,w):
         t.keyboard.press('Escape')
         assert t.locator('.lg-toggle:focus').count()
     assert t.evaluate('document.getAnimations().length')==0
+    assert t.locator('#service-web .brand-shape').count()==1
+    assert t.locator('#service-web .svc-features li').count()==3
     assert t.locator('.svc-visual small').count()==0
     assert t.locator('.svc-visual text').filter(has_text='n8n').count()==0
     assert t.get_by_text('Simulación' if lang=='es' else 'Simulation',exact=False).count()==0
@@ -85,7 +87,7 @@ def controls(t,lang,w):
     assert nodes.nth(1).inner_text()==('Correo' if lang=='es' else 'Email')
     assert t.locator('.orb-demo button, .orb-controls, .orb-kicker, .auto-caption').count()==0
     assert t.locator('#orb-status li:visible').count()==6
-    for i,key in enumerate(['support','sales','supplier-email','documents','orders','appointments','sync','software']):
+    for i,key in enumerate(['support','sales','supplier-email','documents','payments','orders','appointments','sync','software']):
         if w>975:
             t.locator('.lab-menu button').nth(i).click()
         else:
@@ -105,7 +107,8 @@ def controls(t,lang,w):
         assert t.locator('[name=interest]').input_value()==a.get_attribute('data-interest')
         if a.get_attribute('data-service'):
             assert t.locator('[name=service]').input_value()==a.get_attribute('data-service')
-    for a in t.locator('.svc-links [href^="#demo"]').all():
+    assert t.locator('.auto-catalog-grid a').count()==9
+    for a in t.locator('.auto-catalog-grid a, .svc-links [href^="#demo"]').all():
         a.click()
         t.locator(a.get_attribute('href')).wait_for()
     for q in t.locator('.questions summary').all():
@@ -155,7 +158,7 @@ with sync_playwright() as pw:
     watch(t)
     for lang in ('es','en'):
         t.goto(base+route(None,lang))
-        assert t.locator('.lab-case summary').count()==8
+        assert t.locator('.lab-case summary').count()==9
         assert t.locator('.svc-item').count()==7
         assert t.locator('form button').is_disabled()
     t.close()

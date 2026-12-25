@@ -52,16 +52,25 @@ def scene(key, lang):
                 text(289, 118, t('Pedido · 10', 'Order · 10'), 'sub') +
                 text(289, 150, t('+2 por revisar', '+2 to check'), 'warn'))
     elif key == 'web':
-        body = (box(46, 19, 380, 184) +
-                '<path class="wire" d="M46 56H426"/><path class="dots" d="M68 38h.1m13 0h.1m13 0h.1"/>' +
-                text(236, 44, t('Mi tienda', 'My store'), 'middle sub') + glyph(381, 25, 'bag') +
-                box(68, 73, 122, 112, 'slot') +
-                '<path class="lamp" d="M130 93V73M130 116V160M108 161H152"/>'
-                '<path class="shade" d="M112 92H148L163 125H97Z"/>' +
-                text(212, 106, t('Lámpara', 'Desk lamp')) +
-                text(212, 137, t('En inventario', 'In stock'), 'sub') +
-                '<g class="availability">' + box(212, 149, 195, 35, 'focus') +
-                glyph(225, 156, 'ok', 21) + text(255, 172, t('Disponible', 'Available'), 'accent') + '</g>')
+        # A brand-led landing page shown at desktop and mobile sizes.
+        body = (box(24, 18, 360, 180, 'panel', 14) +
+                '<path class="wire" d="M24 53H384"/><path class="dots" d="M44 35h.1m13 0h.1m13 0h.1"/>' +
+                text(94, 42, t('Tu marca', 'Your brand'), 'accent brand-title') +
+                '<path class="brand-nav" d="M281 36h24m13 0h15m13 0h17"/>' +
+                box(40, 65, 328, 116, 'brand-canvas', 9) +
+                text(57, 95, t('Tu identidad.', 'Your identity.'), 'brand-headline') +
+                text(57, 118, t('Tu estilo.', 'Your style.'), 'brand-headline accent') +
+                '<path class="brand-nav" d="M57 135h103m-103 10h77"/>' +
+                box(57, 155, 112, 17, 'focus', 7) + text(113, 167, t('Contáctanos','Contact us'), 'middle brand-cta') +
+                '<g class="brand-shape"><circle cx="295" cy="120" r="43" fill="#124765"/><circle cx="295" cy="120" r="32" fill="#126e7b"/><circle cx="295" cy="120" r="17" fill="#33d8c7"/><path class="brand-ring" d="M258 151Q226 134 272 93T340 98Q354 112 313 152T258 151"/></g>' +
+                box(354, 68, 93, 146, 'panel', 14) +
+                '<path class="brand-nav" d="M383 80h34"/>' +
+                box(363, 89, 75, 104, 'brand-canvas', 6) +
+                text(400, 106, t('Tu marca','Your brand'), 'middle brand-mobile') +
+                '<circle cx="400" cy="133" r="19" fill="#126e7b"/><circle cx="400" cy="133" r="9" fill="#33d8c7"/>' +
+                '<path class="brand-nav" d="M375 159h49m-49 7h34"/>' +
+                box(376, 175, 48, 10, 'focus', 5) + text(400, 182.5, t('Contacto','Contact'), 'middle brand-mobile-cta') +
+                '<path class="brand-nav" d="M388 204h25"/>')
     elif key == 'crm':
         body = signal('M184 90H296') + signal('M296 140H184', True)
         for x, name, label, detail in [(24, 'crm', 'CRM', t('Venta', 'Sale')),

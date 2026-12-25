@@ -98,10 +98,10 @@ def process(t):
 
 def capabilities(t):
     icons = [
-        ('Software', 'M7 6l-6 6 6 6M17 6l6 6-6 6M14 3l-4 18'),
+        (t('Software a medida','Custom software'), 'M7 6l-6 6 6 6M17 6l6 6-6 6M14 3l-4 18'),
         (t('Automatización', 'Automation'), 'M2 4h6v6H2zM16 14h6v6h-6zM8 7h8q3 0 3 4m-3-3 3 3 3-3M16 17H8q-3 0-3-4m3 3-3-3-3 3'),
         (t('IA aplicada', 'Applied AI'), 'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3'),
-        ('Web & SaaS', 'M2 4h20v16H2zM2 9h20M5 6.5h.3m3 0h.3'),
+        (t('Diseño web','Web design'), 'M2 4h20v16H2zM2 9h20M5 6.5h.3m3 0h.3'),
         (t('Integraciones', 'Integrations'), 'M9 8l4-4a5 5 0 017 7l-4 4m-1 1-4 4a5 5 0 01-7-7l4-4m0 7 8-8'),
         (t('Infraestructura', 'Infrastructure'), 'M6 19a5 5 0 010-10 7 7 0 0113 2 4 4 0 010 8Z'),
     ]
@@ -114,9 +114,9 @@ def page(lang, modules):
         return es if lang == 'es' else en
 
     parts = {name: module.render(lang) for name, module in modules.items()}
-    description = t('Desarrollamos software a medida y conectamos ventas, pedidos y atención al cliente con automatización e inteligencia artificial.',
-                    'We build custom software and connect sales, orders and customer support with business automation and AI.')
-    title = t('Software a medida, automatización e IA', 'Custom software, automation and AI')
+    description = t('Desarrollo de software a medida, páginas web premium y automatización empresarial con n8n e inteligencia artificial.',
+                    'Custom software development, premium web design and business automation with n8n and AI.')
+    title = t('Software a medida, diseño web y automatización', 'Custom software, web design and automation')
     return f"""<!doctype html>
 <html lang="{lang}">
 {head(title, description, '../', lang=lang)}
@@ -130,7 +130,7 @@ def page(lang, modules):
 def header(lang, t, routes=None, home='', prefix='../'):
     localized = routes is not None
     routes = routes or {key: f'../{key}/' for key in ('es', 'en')}
-    nav = [('automatizacion', t('Automatización', 'Automation')), ('lab', t('Laboratorio', 'Lab')), ('servicios', t('Servicios', 'Services')),
+    nav = [('automatizacion', t('Automatización', 'Automation')), ('lab', t('Ejemplos', 'Examples')), ('servicios', t('Servicios', 'Services')),
            ('proceso', t('Proceso', 'Process'))]
     links = ''.join(f'<a href="{home}#{anchor}">{label}</a>' for anchor, label in nav)
     links += f'<a class="lg-nav-contact" href="#contacto">{t("Contacto", "Contact")}</a>'
@@ -156,11 +156,11 @@ def homepage(t, parts):
     <div class="wrap lg-stage">
       <div class="lg-copy">
         <div class="eyeline">BUILD SMARTER. SCALE FASTER.</div>
-        <h1>{t('Software que<br>simplifica<br><span>tu operación.</span>', 'Software that<br>simplifies<br><span>everyday work.</span>')}</h1>
-        <p>{t('Desarrollamos software a medida y automatizamos tareas con inteligencia artificial. Tu equipo puede seguir cada venta y cada pedido sin copiar datos entre sistemas.', 'We build custom software and use AI to automate routine tasks. Your team can track every sale and order without copying data between systems.')}</p>
+        <h1>{t('Software a medida.<br>Web premium.<br><span>Automatización.</span>', 'Custom software.<br>Premium websites.<br><span>Automation.</span>')}</h1>
+        <p>{t('Creamos sistemas que se adaptan a tu negocio, sitios web que reflejan tu marca y automatizaciones que organizan tu trabajo. Conectamos tus clientes, ventas y operaciones en un solo flujo.', 'We build software around your business, websites that reflect your brand and automation that organizes your work. Connect your customers, sales and operations in one flow.')}</p>
         <div class="lg-buttons">
           <a class="lg-action solid" href="#contacto" data-interest="project">{t('Cuéntanos tu proyecto', 'Tell us about your project')} <span aria-hidden="true" class="lg-arrow"></span></a>
-          <a class="lg-action outline" href="#lab"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3L16 10L5 17Z"/></svg>{t('Explorar demos', 'Explore demos')}</a>
+          <a class="lg-action outline" href="#lab"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3L16 10L5 17Z"/></svg>{t('Ver ejemplos', 'See examples')}</a>
         </div>
       </div>
       <div class="orbit-area">{parts['orbita']}</div>

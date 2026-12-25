@@ -22,6 +22,7 @@ ICONS = {
     'play': 'M6 4l13 8-13 8Z',
     'reset': 'M3 11a9 9 0 1 1 2 7M3 4v7h7',
     'check': 'M4 12l5 5L20 6',
+    'payment': 'M3 5h18v14H3zM3 10h18M6 15h4m3 0h3',
 }
 
 
@@ -48,6 +49,20 @@ def render(lang):
         ('cal', t('Seguimiento a tiempo', 'Timely follow-ups')),
         ('ok', t('Menos errores al copiar', 'Fewer data entry errors')),
     ]
+    capabilities = [
+        ('crm', 'sales', t('Ventas y cotizaciones','Sales and quotes'), t('Registra contactos, prepara cotizaciones y programa seguimientos.','Capture leads, prepare quotes and schedule follow-ups.')),
+        ('mail', 'supplier-email', t('Correos y proveedores','Email and suppliers'), t('Clasifica mensajes y adjuntos; avisa a compras o contabilidad.','Sort email and attachments; notify purchasing or accounting.')),
+        ('doc', 'documents', t('Documentos e informes','Documents and reports'), t('Genera PDF, organiza archivos y distribuye reportes por correo.','Generate PDFs, organize files and distribute reports by email.')),
+        ('chat', 'support', t('Atención al cliente','Customer support'), t('Responde preguntas frecuentes por WhatsApp y deriva casos al equipo.','Answer FAQs on WhatsApp and route cases to your team.')),
+        ('cal', 'appointments', t('Citas y recordatorios','Appointments and reminders'), t('Coordina reservas, disponibilidad, confirmaciones y avisos.','Coordinate bookings, availability, confirmations and reminders.')),
+        ('box', 'orders', t('Pedidos e inventario','Orders and inventory'), t('Actualiza existencias, prepara pedidos y alerta sobre faltantes.','Update stock, prepare orders and flag shortages.')),
+        ('payment', 'payments', t('Cobros y pagos','Billing and payments'), t('Envía enlaces de pago, controla vencimientos y registra confirmaciones.','Send payment links, track due dates and record confirmations.')),
+        ('tool', 'software', t('Tareas y aprobaciones','Tasks and approvals'), t('Asigna responsables, establece prioridades y notifica pendientes.','Assign owners, set priorities and notify teams about pending work.')),
+        ('route', 'sync', t('Sistemas conectados','Connected systems'), t('Sincroniza tiendas, CRM, hojas de cálculo y aplicaciones sin volver a copiar.','Sync stores, CRM, spreadsheets and apps without re-entering data.')),
+    ]
+    tiles = ''.join(
+        f'<li><a href="#demo-{key}">{icon(kind)}<span><strong>{title}</strong><span>{detail}</span></span>{icon("arrow")}</a></li>'
+        for kind, key, title, detail in capabilities)
     return f"""
 <section class="auto-section wrap" id="automatizacion" aria-labelledby="auto-title">
   <div class="eyeline">{t('Automatización empresarial', 'Business automation')}</div>
@@ -89,4 +104,8 @@ def render(lang):
     </article>
   </div>
   <ul class="auto-benefits">{''.join(f'<li>{icon(kind)}{label}</li>' for kind, label in benefits)}</ul>
+  <div class="auto-catalog">
+    <h3>{t('¿Qué podemos automatizar en tu empresa?', 'What can we automate in your business?')}</h3>
+    <ul class="auto-catalog-grid">{tiles}</ul>
+  </div>
 </section>"""

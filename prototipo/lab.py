@@ -12,7 +12,8 @@ _CASES = {
 ('Citas','Salud','Recepción coordina por mensajes y copia los horarios a una agenda.','Una persona elige una consulta a las 10:30.','La agenda verifica que el horario sigue libre y bloquea el turno.','La cita A-035 queda agendada con un recordatorio pendiente.','Recepción puede consultar la reserva y el recordatorio desde la agenda.'),
 ('Integraciones','Logística','El equipo copia a mano el estado de cada envío en su sistema.','El transportista confirma la entrega del envío L-302.','El sistema comprueba si ya recibió ese aviso.','El pedido se actualiza y ventas ve la entrega en la ficha del cliente.','Ventas y operaciones ven el mismo estado sin volver a digitarlo.'),
 ('Software a medida','Operaciones','Una planta coordina las reparaciones con hojas de cálculo dispersas.','Un técnico abre una solicitud para la máquina M-08.','El portal aplica las reglas de prioridad y consulta el turno disponible.','Se crea la orden T-082 con responsable y lista de inspección.','El equipo sigue cada reparación desde la solicitud hasta el cierre.'),
- ('Correo y proveedores','Compras y administración','Las facturas, cotizaciones y novedades de proveedores llegan al mismo correo. ¿Quién se encarga de cada una?','Un proveedor envía la factura F-204 con el PDF adjunto.','El flujo identifica al proveedor, guarda el adjunto y registra la fecha y el estado de la factura.','Contabilidad recibe una tarea de revisión y un aviso antes del vencimiento.','Documentos organizados, responsables claros y menos correos pendientes. El equipo conserva el control de las aprobaciones.')],
+ ('Correo y proveedores','Compras y administración','Las facturas, cotizaciones y novedades de proveedores llegan al mismo correo. ¿Quién se encarga de cada una?','Un proveedor envía la factura F-204 con el PDF adjunto.','El flujo identifica al proveedor, guarda el adjunto y registra la fecha y el estado de la factura.','Contabilidad recibe una tarea de revisión y un aviso antes del vencimiento.','Documentos organizados, responsables claros y menos correos pendientes. El equipo conserva el control de las aprobaciones.'),
+ ('Cobros y pagos','Administración','El equipo comprueba pagos a mano y recuerda vencimientos buscando mensajes antiguos.','La factura V-018 está pendiente y vence mañana.','El flujo comprueba el estado y recupera el enlace de pago autorizado.','Se envía un recordatorio y el equipo ve la factura pendiente.','Seguimiento de cobros en un solo lugar, sin volver a avisar cuando el pago ya está confirmado.')],
 'en': [
 ('Sales','Distribution','An email inquiry gets buried in an unassigned inbox.','A store requests a quote for 30 units.','The order size qualifies the store for wholesale pricing.','The wholesale team gets the inquiry and a follow-up task for today.','The rep sees the request, quantity and next step in one place.'),
 ('Documents','Accounting','Staff retype each invoice and search another folder for the purchase order.','Invoice F-128 arrives for 12 boxes.','The system compares the quantity with the order for 10 boxes.','The 2-box discrepancy is flagged for review.','The reviewer can investigate the exception before approving payment.'),
@@ -21,7 +22,8 @@ _CASES = {
 ('Appointments','Healthcare','Reception coordinates by message and copies times into a calendar.','A visitor selects a 10:30 appointment.','The calendar checks availability and locks the slot.','Appointment A-035 is booked with a reminder pending.','Reception can see both the booking and the reminder in the calendar.'),
 ('Integrations','Logistics','Staff copy delivery updates from the carrier into their order system.','The carrier confirms delivery of shipment L-302.','The order system checks whether this alert has already arrived.','The order is updated and sales sees the delivery in the customer record.','Sales and operations see the same status without retyping it.'),
 ('Custom software','Operations','A plant coordinates repairs across scattered spreadsheets.','A technician opens a request for machine M-08.','The portal applies priority rules and checks the available shift.','Work order T-082 now has an owner and an inspection checklist.','The team tracks each repair from request to completion.'),
- ('Email and suppliers','Purchasing and administration','Invoices, quotes and supplier updates arrive in one inbox. Who is responsible for each one?','A supplier sends invoice F-204 with a PDF attached.','The workflow identifies the supplier, saves the attachment and records the invoice date and status.','Accounting receives a review task and a reminder before the due date.','Organized documents, clear ownership and fewer pending emails. Your team retains control of approvals.')]
+ ('Email and suppliers','Purchasing and administration','Invoices, quotes and supplier updates arrive in one inbox. Who is responsible for each one?','A supplier sends invoice F-204 with a PDF attached.','The workflow identifies the supplier, saves the attachment and records the invoice date and status.','Accounting receives a review task and a reminder before the due date.','Organized documents, clear ownership and fewer pending emails. Your team retains control of approvals.'),
+ ('Billing and payments','Administration','Staff check payments manually and search old messages for due dates.','Invoice V-018 is unpaid and due tomorrow.','The workflow checks its status and retrieves the approved payment link.','A reminder is sent and the team sees the pending invoice.','Track payments in one place without sending reminders after payment is confirmed.')]
 }
 
 
@@ -35,7 +37,8 @@ _ALTERNATES = {
  ('10:30 libre','11:00 ocupada','La persona elige las 11:00.', 'La agenda detecta una reserva anterior y propone las 11:30.', 'La solicitud queda pendiente de que la persona acepte el nuevo horario.', 'Recepción evita asignar dos citas al mismo turno.'),
  ('Evento nuevo','Duplicado','El transportista vuelve a notificar la entrega L-302.', 'El sistema encuentra la misma entrega en el historial.', 'El pedido conserva su estado y se descarta el aviso repetido.', 'El cliente recibe una sola notificación de entrega.'),
  ('Mantenimiento','Parada de línea','Un técnico notifica que la máquina M-08 detuvo la línea.', 'El portal reconoce la prioridad alta y busca al responsable de turno.', 'Se asigna la incidencia urgente T-083 y se avisa al supervisor.', 'El equipo distingue la incidencia urgente del mantenimiento programado.'),
- ('Factura recibida','Entrega retrasada','Un proveedor avisa que la entrega del pedido OC-032 se retrasa.','El flujo clasifica la novedad, vincula el mensaje al pedido y registra la fecha pendiente de confirmar.','Compras recibe una alerta y una tarea para confirmar la nueva fecha con el proveedor.','El equipo puede actuar a tiempo y consultar el historial sin buscar en toda la bandeja de entrada.')],
+ ('Factura recibida','Entrega retrasada','Un proveedor avisa que la entrega del pedido OC-032 se retrasa.','El flujo clasifica la novedad, vincula el mensaje al pedido y registra la fecha pendiente de confirmar.','Compras recibe una alerta y una tarea para confirmar la nueva fecha con el proveedor.','El equipo puede actuar a tiempo y consultar el historial sin buscar en toda la bandeja de entrada.'),
+ ('Por vencer','Pago confirmado','La plataforma de pagos confirma la factura V-018.','El flujo verifica la referencia y que la confirmación no se haya registrado antes.','Se actualiza la factura y se cancela el recordatorio pendiente.','Administración ve el estado actualizado; no se envían recordatorios de una factura ya pagada.')],
 'en': [
  ('30 units','4 units','A store requests a quote for 4 units.', 'Orders under 20 units qualify for retail pricing.', 'A draft quote with retail pricing goes to a sales rep for review.', 'The rep can check the quote before sharing it.'),
  ('12 boxes','10 boxes','Invoice F-129 arrives for 10 boxes.', 'The quantity matches both the purchase order and delivery note.', 'The invoice moves to the approval queue.', 'Accounting receives a matched invoice and decides whether to authorize payment.'),
@@ -44,7 +47,8 @@ _ALTERNATES = {
  ('10:30 free','11:00 booked','The visitor chooses 11:00.', 'The calendar finds an existing booking and offers 11:30.', 'The request waits for the visitor to accept the new time.', 'Reception avoids double-booking the appointment.'),
  ('New event','Duplicate','The carrier sends another delivery update for shipment L-302.', 'The system finds the same delivery in the order history.', 'The order stays unchanged and the second alert is skipped.', 'The customer receives a single delivery notification.'),
  ('Maintenance','Line stopped','A technician reports that machine M-08 has stopped the line.', 'The portal recognizes the high priority and finds the shift lead.', 'Urgent ticket T-083 is assigned and the supervisor is notified.', 'The team can distinguish the urgent incident from scheduled maintenance.'),
- ('Invoice received','Delayed delivery','A supplier reports a delay for purchase order PO-032.','The workflow classifies the update, links the email to the order and records the date as pending confirmation.','Purchasing receives an alert and a task to confirm the new date with the supplier.','The team can act promptly and see the history without searching the entire inbox.')]
+ ('Invoice received','Delayed delivery','A supplier reports a delay for purchase order PO-032.','The workflow classifies the update, links the email to the order and records the date as pending confirmation.','Purchasing receives an alert and a task to confirm the new date with the supplier.','The team can act promptly and see the history without searching the entire inbox.'),
+ ('Due soon','Payment confirmed','The payment platform confirms invoice V-018.','The workflow verifies the payment reference and checks for a previous confirmation.','The invoice is updated and its pending reminder is cancelled.','Administration sees the latest status; reminders stop when the invoice is paid.')]
 }
 
 # App type, title, two rows per screen. Variants change the business data, not just the caption.
@@ -74,11 +78,14 @@ def screens(t):
         [('mail',t('Correo','Email'),(t('Factura F-204','Invoice F-204'),t('PDF adjunto','PDF attached')),(t('Pedido OC-032','Order PO-032'),t('Entrega retrasada','Delayed delivery'))),
          ('route',t('Organización','Organization'),(t('Factura registrada','Invoice logged'),t('Adjunto guardado','Attachment saved')),(t('Mensaje vinculado','Email linked'),t('Fecha por confirmar','Date pending'))),
          ('check',t('Notificaciones','Notifications'),(t('Contabilidad','Accounting'),t('Revisar vencimiento','Review due date')),(t('Compras','Purchasing'),t('Confirmar entrega','Confirm delivery')))],
+        [('doc',t('Factura','Invoice'),('V-018',t('Vence mañana','Due tomorrow')),('V-018',t('Pago confirmado','Payment confirmed'))),
+         ('route',t('Control de cobro','Payment tracking'),(t('Pendiente','Unpaid'),t('Enlace de pago','Payment link')),(t('Referencia validada','Reference verified'),t('Sin duplicados','No duplicates'))),
+         ('check',t('Seguimiento','Follow-up'),(t('Aviso enviado','Reminder sent'),t('Por cobrar','Outstanding')),(t('Factura pagada','Invoice paid'),t('Aviso cancelado','Reminder cancelled')))],
     ]
 
 
-KEYS = ('sales', 'documents', 'support', 'orders', 'appointments', 'sync', 'software', 'supplier-email')
-MENU_ICONS = ('crm', 'doc', 'chat', 'bag', 'cal', 'route', 'web', 'mail')
+KEYS = ('sales', 'documents', 'support', 'orders', 'appointments', 'sync', 'software', 'supplier-email', 'payments')
+MENU_ICONS = ('crm', 'doc', 'chat', 'bag', 'cal', 'route', 'web', 'mail', 'payment')
 
 
 def screen(app, caption, waiting):
@@ -112,7 +119,7 @@ def render(lang):
 
     applications = screens(t)
     cases = []
-    for i in (2, 0, 7, 1, 3, 4, 5, 6):
+    for i in (2, 0, 7, 1, 8, 3, 4, 5, 6):
         key = KEYS[i]
         name, sector, problem, *steps, benefit = _CASES[lang][i]
         a, b, *alternate = _ALTERNATES[lang][i]

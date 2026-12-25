@@ -68,9 +68,9 @@ def seo(lang, key, trial, resources, hashes):
         item = PAGES[key][int(en)]
         title, desc = item.title, item.description
     else:
-        title = 'Custom software, business automation and AI' if en else 'Software a medida, automatización empresarial e IA'
-        desc = ('Build custom software, connect your business systems and automate sales, customer support and order management with LogicGrit.'
-                if en else 'Desarrollamos software a medida, conectamos tus sistemas y automatizamos ventas, atención al cliente y pedidos con inteligencia artificial.')
+        title = 'Custom software, web design and automation' if en else 'Software a medida, diseño web y automatización'
+        desc = ('Custom software development, premium websites and online stores. Automate email, sales and operations with n8n and AI. Connect your CRM and business tools.'
+                if en else 'Desarrollo de software a medida, páginas web premium y tiendas online. Automatizamos ventas, correos y operaciones con n8n e IA e integramos tu CRM.')
     url = ORIGIN + route(key, lang)
     image = ORIGIN + '/assets/logicgrit-logo.png'
     org = {'@type':'Organization', '@id':ORIGIN+'/#organization', 'name':'LogicGrit',
@@ -78,7 +78,21 @@ def seo(lang, key, trial, resources, hashes):
     entity = {'@type':'Service','name':title, 'serviceType':title, 'provider':{'@id':org['@id']}} if key else {
         '@type':'WebSite','name':'LogicGrit','publisher':{'@id':org['@id']},'inLanguage':lang}
     entity.update({'url':url,'description':desc})
-    ld = json.dumps({'@context':'https://schema.org','@graph':[org,entity]},ensure_ascii=False,
+    graph = [org, entity]
+    if not key:
+        offers = []
+        for service_key, pair in PAGES.items():
+            page = pair[int(en)]
+            service_url = ORIGIN + route(service_key,lang)
+            offers.append({'@type':'Offer', 'itemOffered':{
+                '@type':'Service', 'name':page.title, 'serviceType':page.title,
+                'url':service_url, 'description':page.description,
+                'provider':{'@id':org['@id']}}})
+        org['hasOfferCatalog'] = {
+            '@type':'OfferCatalog',
+            'name':'LogicGrit services' if en else 'Servicios de LogicGrit',
+            'itemListElement':offers}
+    ld = json.dumps({'@context':'https://schema.org','@graph':graph},ensure_ascii=False,
                     separators=(',', ':')).replace('<',r'\u003c')
     token = "'sha256-" + b64encode(sha256(ld.encode()).digest()).decode() + "'"
     hashes.append(token)
