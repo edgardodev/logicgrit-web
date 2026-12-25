@@ -6,7 +6,7 @@
   const wires = orbit.querySelectorAll('.orb-link');
   const steps = [...orbit.querySelector('#orb-status').children];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  let step = 0, visible = true, hovered = false, focused = false, interval;
+  let step = 0, visible = true, focused = false, interval;
 
   function select(index) {
     step = (index + nodes.length) % nodes.length;
@@ -24,16 +24,12 @@
   }
   function syncPlayback() {
     clearInterval(interval);
-    const active = !reduce.matches && !document.hidden && visible && !hovered && !focused;
+    const active = !reduce.matches && !document.hidden && visible && !focused;
     orbit.classList.toggle('orb-running', active);
     if (active) interval = setInterval(() => select(step + 1), 4200);
   }
   reduce.addEventListener('change', () => { select(step); syncPlayback(); });
   document.addEventListener('visibilitychange', syncPlayback);
-  orbit.addEventListener('pointerenter', event => {
-    if (event.pointerType === 'mouse') { hovered = true; syncPlayback(); }
-  });
-  orbit.addEventListener('pointerleave', () => { hovered = false; syncPlayback(); });
   orbit.addEventListener('focusin', () => { focused = true; syncPlayback(); });
   orbit.addEventListener('focusout', event => {
     if (!orbit.contains(event.relatedTarget)) { focused = false; syncPlayback(); }
