@@ -4,6 +4,7 @@ RUN pip install --no-cache-dir gunicorn==23.0.0 && groupadd --gid 10001 logicgri
 WORKDIR /app
 COPY fase3/contract.py fase3/gateway.py fase3/storage.py fase3/mail.py ./
 COPY deploy/wsgi.py ./
+RUN chmod 0755 /app && chmod 0644 /app/*.py
 USER 10001:10001
 EXPOSE 8080
 CMD ["gunicorn","--bind=0.0.0.0:8080","--workers=1","--threads=2","--timeout=25","--worker-tmp-dir=/tmp","wsgi:public"]
