@@ -91,21 +91,41 @@ class Intake(unittest.TestCase):
             self.submit(CONTENT_TYPE='text/plain')
         self.assertEqual(self.submit(CONTENT_TYPE='text/plain')[0],429)
 
-    def test_webhook_must_commit(self):
+    def test_queue_independent_and_challenge(self):
         key = secrets.token_hex(24)
-        self.g = Gateway(self.path,[ORIGIN],mode='n8n',webhook=ORIGIN,secret=secrets.token_hex(24),storage_key=key)
-        def record(url,secret,lead):
-            self.assertEqual(request(self.g.private,'/store',lead)[0],403)
-            self.assertEqual(request(self.g.private,'/store',lead,HTTP_AUTHORIZATION='Bearer '+key)[0],201)
-        with patch('gateway.post_webhook',return_value={'stored':True}):
-            self.assertEqual(self.submit()[0],503)
-        with patch('gateway.post_webhook',side_effect=TimeoutError):
-            self.assertEqual(self.submit()[0],503)
-        with patch('gateway.post_webhook',side_effect=record) as hook:
+        self.g = Gateway(self.path,[ORIGIN],mode='queue',challenge_secret='s'*32)
+        worker = Gateway(self.path,mode='worker',storage_key=key)
+        lead = {**self.lead,'turnstile_token':'test-token'}
+        with patch('gateway.verify_turnstile',return_value=False):
+            self.assertEqual(self.submit(lead)[0],403)
+        with patch('gateway.verify_turnstile',side_effect=TimeoutError):
+            self.assertEqual(self.submit(lead)[0],503)
+        with patch('gateway.verify_turnstile',return_value=True) as verify:
+            self.assertEqual(self.submit(lead)[0],201)
+            self.assertEqual(self.submit(lead)[0],201)
+            self.assertEqual(verify.call_count, 1)
+        self.assertEqual(request(worker.private,'/claim',{'channel':'crm'})[0],403)
+        self.assertEqual(request(worker.private,'/store',self.lead,HTTP_AUTHORIZATION='Bearer '+key)[0],422)
+        status, job = request(worker.private,'/claim',{'channel':'crm'},HTTP_AUTHORIZATION='Bearer '+key)
+        self.assertEqual(status,200)
+        self.assertTrue(job['available'])
+        self.assertNotIn('turnstile_token',job['payload'])
+        self.assertEqual(job['payload']['id'],self.lead['id'])
+        self.assertFalse(request(worker.private,'/claim',{'channel':'crm'},HTTP_AUTHORIZATION='Bearer '+key)[1]['available'])
+
+    def test_global_bounds_and_queue_full(self):
+        with patch('storage.MAX_DAILY',1):
             self.assertEqual(self.submit()[0],201)
+            self.assertEqual(self.submit({**self.lead,'id':str(uuid.uuid4()),'goal':'other'})[0],503)
             self.assertEqual(self.submit()[0],201)
-            self.assertEqual(hook.call_count,1)
-        self.assertTrue(self.g.store.claim('crm')['available'])
+        with patch.object(self.db,'allow',wraps=self.db.allow) as allow:
+            with self.db.transaction() as db:
+                db.execute('DELETE FROM limits')
+            for i in range(120):
+                self.submit(CONTENT_TYPE='text/plain',REMOTE_ADDR=str(i))
+            before = allow.call_count
+            self.assertEqual(self.submit(REMOTE_ADDR='new')[0],429)
+            self.assertEqual(allow.call_count,before+1)
 
     def test_db_error_not_success(self):
         with patch.object(self.db,'record',side_effect=OSError('private data')):
@@ -186,7 +206,7 @@ class Intake(unittest.TestCase):
             self.assertEqual(self.db.receipt(self.lead),self.lead['id'])
 
     def test_configuration(self):
-        self.assertRaises(ValueError,Gateway,self.path,[ORIGIN],mode='n8n')
+        self.assertRaises(ValueError,Gateway,self.path,[ORIGIN],mode='queue')
         for file in (HERE/'integracion').glob('0*.json'):
             flow=json.loads(file.read_text())
             self.assertFalse(flow['active'])

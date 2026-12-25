@@ -6,7 +6,7 @@ La aprobación de diseño corresponde al commit 6e597f5 de feature/web-evolution
 
 - Dos portadas y ocho fichas comerciales completas por idioma. Se separaron automatización empresarial y automatización con n8n. Se implementaron enlaces de idioma equivalentes, navegación entre servicios, formulario contextual, metadatos, canonical, hreflang, Open Graph, datos estructurados, sitemap y robots para el entorno correspondiente.
 - Formulario bilingüe con todos los campos solicitados, consentimiento, procedencia y UTM de la página de envío, validación doble, controles de abuso, persistencia y comprobación del recibo. Los enlaces manuales de correo y WhatsApp se conservan.
-- Contrato v1 con ejemplos, cola duradera, reintentos, recuperación por vencimiento, alerta por fallo, tres plantillas por idioma y tres flujos de n8n inactivos. La recepción de ensayo es local. Las pruebas simularon la suspensión de Render, la disponibilidad inmediata de ambos correos y la recuperación del CRM sin volver a encolarlos.
+- Contrato v1 con ejemplos, cola duradera, reintentos, recuperación por vencimiento, alerta por fallo, tres plantillas por idioma y dos flujos de n8n inactivos. La recepción de ensayo es local. Las pruebas simularon la suspensión de Render, la disponibilidad inmediata de ambos correos y la recuperación del CRM sin volver a encolarlos.
 - Preparación de las etiquetas de verificación y eventos sin medición activa. Plan de integración futura con LogicGrit Lía sin bot adicional.
 - Se conservan los documentos legales españoles y las rutas originales. Las cabeceras y hashes del nuevo artefacto se generan a partir del contenido real.
 
@@ -38,4 +38,4 @@ Se revisaron el teclado y Escape, indicadores de foco, etiquetas de campos, avis
 
 ## Pendiente de aprobación y acceso
 
-No se han importado ni ejecutado los flujos en n8n, enviado correos, instalado etiquetas ni probado una API del CRM. Para activar se necesitan la URL y credenciales del webhook, volumen persistente protegido, contrato definitivo de la API y sus permisos, buzón y destinatarios autorizados, pruebas en staging y validación legal. Las instrucciones se encuentran en OPERACION.md, SEGURIDAD.md e integracion/README.md. La revisión termina en fase 3.
+No se han importado ni ejecutado los flujos en n8n, enviado correos, instalado etiquetas ni probado una API del CRM. Para activar se necesitan la verificación Turnstile y credencial privada de storage, volumen persistente protegido, contrato definitivo de la API y sus permisos, buzón y destinatarios autorizados, pruebas en staging y validación legal. Las instrucciones se encuentran en OPERACION.md, SEGURIDAD.md e integracion/README.md. La revisión termina en fase 3.

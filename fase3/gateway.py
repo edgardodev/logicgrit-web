@@ -5,11 +5,11 @@ import json
 import os
 from pathlib import Path
 import secrets
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urlencode
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 
 from contract import Invalid, validate
-from storage import Store, Conflict
+from storage import Store, Conflict, QueueFull
 
 MAX_BODY = 24576
 
@@ -19,12 +19,17 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def post_webhook(url, key, lead):
-    request = Request(url, data=json.dumps(lead).encode(), headers={
-        'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key, 'Idempotency-Key': lead['id']})
-    with build_opener(NoRedirect()).open(request, timeout=10) as result:
-        if result.status not in (200, 201, 202):
-            raise OSError('webhook')
+def verify_turnstile(token, secret, ip, host):
+    if not isinstance(token, str) or not 0 < len(token) <= 2048:
+        return False
+    body = urlencode({'secret': secret, 'response': token, 'remoteip': ip}).encode()
+    req = Request('https://challenges.cloudflare.com/turnstile/v0/siteverify', data=body)
+    with build_opener(NoRedirect()).open(req, timeout=5) as response:
+        result = json.loads(response.read(8192))
+    if 'internal-error' in (result.get('error-codes') or []):
+        raise OSError('challenge unavailable')
+    return (result.get('success') is True and result.get('hostname') == host
+            and result.get('action') == 'contact')
 
 
 def read_json(env):
@@ -40,31 +45,40 @@ def read_json(env):
 
 
 class Gateway:
-    def __init__(self, db, origins, *, mode='test', webhook='', secret='', storage_key='', allow_internal_webhook=False):
-        if mode not in ('test', 'n8n') or not origins:
+    def __init__(self, db, origins=(), *, mode='test', challenge_secret='', storage_key=''):
+        if mode not in ('test', 'queue', 'worker'):
             raise ValueError('Intake configuration missing')
         self.trial = mode == 'test'
-        if not self.trial:
-            url = urlsplit(webhook)
-            internal_url = allow_internal_webhook and webhook == 'http://n8n:5678/webhook/logicgrit-intake-v1'
-            if ((url.scheme != 'https' and not internal_url) or not url.hostname or url.username or url.fragment
-                    or min(len(secret), len(storage_key)) < 32 or secret == storage_key
-                    or any(not origin.startswith('https://') for origin in origins)):
-                raise ValueError('Secure integration configuration required')
+        self.mode = mode
+        if mode == 'worker':
+            if len(storage_key) < 32 or challenge_secret or origins:
+                raise ValueError('Private configuration required')
+        elif not origins or storage_key:
+            raise ValueError('Public configuration required')
+        if mode == 'queue':
+            if len(origins) != 1 or not challenge_secret or len(challenge_secret) < 16:
+                raise ValueError('Challenge configuration required')
+            url = urlsplit(origins[0])
+            if url.scheme != 'https' or not url.hostname or url.netloc != url.hostname or url.path or url.query or url.fragment:
+                raise ValueError('Exact HTTPS origin required')
+            self.host = url.hostname
         self.store = Store(db)
-        self.origins, self.webhook = origins, webhook
-        self.secret, self.storage_key = secret, storage_key
+        self.origins = origins
+        self.challenge_secret, self.storage_key = challenge_secret, storage_key
 
     def accept(self, env):
-        if env['PATH_INFO'] != '/api/requests':
+        if self.mode == 'worker' or env['PATH_INFO'] != '/api/requests':
             return 404, {'error': 'missing'}
         if env.get('HTTP_ORIGIN') not in self.origins:
             return 403, {'error': 'origin'}
+        if not self.store.allow('global', 120, 600):
+            return 429, {'error': 'limit'}
         if not self.store.allow('ip:' + env.get('REMOTE_ADDR', ''), 20, 600):
             return 429, {'error': 'limit'}
         data = read_json(env)
         if data.pop('website', None) != '' or data.pop('test', None) is not self.trial:
             raise Invalid('invalid')
+        token = data.pop('turnstile_token', None)
         lead = validate(data, self.trial)
         if env.get('HTTP_IDEMPOTENCY_KEY') != lead['id']:
             raise Invalid('invalid')
@@ -72,13 +86,10 @@ class Gateway:
         if not ref:
             if not self.store.allow('email:' + lead['email'], 5, 3600):
                 return 429, {'error': 'limit'}
-            if self.trial:
-                # Local substitute for the n8n intake. Test jobs have no outbound worker.
-                self.store.record(lead)
-            else:
-                post_webhook(self.webhook, self.secret, lead)
-            # Neither a 2xx nor a webhook response body constitutes a durable receipt.
-            ref = self.store.receipt(lead)
+            if not self.trial and not verify_turnstile(token, self.challenge_secret, env.get('REMOTE_ADDR', ''), self.host):
+                return 403, {'error': 'challenge'}
+            # Atomic durable write, with no connection to n8n or CRM.
+            ref = self.store.record(lead)
         if not ref:
             return 503, {'error': 'unavailable'}
         return 201, {'stored': True, 'test': self.trial, 'id': ref}
@@ -86,12 +97,10 @@ class Gateway:
     def private(self, env):
         # This app must only be served on the private listener.
         auth = env.get('HTTP_AUTHORIZATION', '')
-        if self.trial or not secrets.compare_digest(auth, 'Bearer ' + self.storage_key):
+        if self.mode != 'worker' or not secrets.compare_digest(auth, 'Bearer ' + self.storage_key):
             return 403, {'error': 'denied'}
         data = read_json(env)
         route = env['PATH_INFO']
-        if route == '/store':
-            return 201, {'stored': True, 'id': self.store.record(validate(data, False))}
         if route == '/claim' and data.get('channel') in ('crm', 'mail'):
             return 200, self.store.claim(data['channel'])
         if route == '/finish' and data.get('result') in ('done', 'retry', 'failed'):
@@ -105,6 +114,8 @@ def serve(handler, env, start):
             status, obj = 405, {'error': 'method'}
         else:
             status, obj = handler(env)
+    except QueueFull:
+        status, obj = 503, {'error': 'unavailable'}
     except Conflict:
         status, obj = 409, {'error': 'conflict'}
     except Invalid as error:
@@ -122,20 +133,27 @@ def serve(handler, env, start):
     return [body]
 
 
-@lru_cache
-def configured():
+def database_path():
     database = Path(os.environ['LEADS_DB'])
     if not database.is_absolute():
         raise ValueError('Use an absolute path outside the web root')
-    return Gateway(database, [os.environ['WEB_ORIGIN']], mode='n8n',
-                   webhook=os.environ['N8N_INTAKE_URL'], secret=os.environ['N8N_TOKEN'],
-                   storage_key=os.environ['STORAGE_TOKEN'],
-                   allow_internal_webhook=os.environ.get('LG_ALLOW_INTERNAL_WEBHOOK') == '1')
+    return database
+
+
+@lru_cache
+def configured():
+    return Gateway(database_path(), [os.environ['WEB_ORIGIN']], mode='queue',
+                   challenge_secret=os.environ['TURNSTILE_SECRET'])
+
+
+@lru_cache
+def worker():
+    return Gateway(database_path(), mode='worker', storage_key=os.environ['STORAGE_TOKEN'])
 
 
 def application(env, start):
-    return serve(configured().accept, env, start)
+    return serve(lambda e: configured().accept(e), env, start)
 
 
 def internal(env, start):
-    return serve(configured().private, env, start)
+    return serve(lambda e: worker().private(e), env, start)

@@ -13,6 +13,7 @@
   const invalid = t('Revisa los datos de contacto y los campos obligatorios.', 'Check your contact details and the required fields.');
   const responses = {
     test_email: testEmail, invalid,
+    challenge: t('Completa la verificación de seguridad y vuelve a intentarlo.', 'Complete the security check and try again.'),
     limit: t('Demasiados intentos. Inténtalo más tarde.', 'Too many attempts. Please try again later.'),
     conflict: t('Los datos han cambiado. Revisa tu solicitud y vuelve a intentarlo.', 'Details have changed. Review your request and try again.')
   };
@@ -74,6 +75,10 @@
     const data = Object.fromEntries(new FormData(form));
     data.currency = data.currency.toUpperCase();
     Object.assign(data, {version: 1, test: trial, consent: f.consent.checked, source: source()});
+    const challenge = data['cf-turnstile-response'];
+    delete data['cf-turnstile-response'];
+    const widget = form.querySelector('.cf-turnstile');
+    if (widget && !challenge) { status.textContent = responses.challenge; return; }
     const encoded = JSON.stringify(data);
     if (!crypto.randomUUID) { status.textContent = unavailable; return; }
     if (encoded !== previous) {
@@ -89,7 +94,7 @@
       const response = await fetch(form.action, {
         method: 'POST', credentials: 'same-origin', redirect: 'error', signal: abort.signal,
         headers: {'Content-Type':'application/json', 'Idempotency-Key':requestId},
-        body: JSON.stringify({...data, id: requestId})
+        body: JSON.stringify({...data, id: requestId, ...(widget ? {turnstile_token: challenge} : {})})
       });
       const result = await response.json();
       if (response.status !== 201 || result.stored !== true || result.test !== trial ||
@@ -109,6 +114,7 @@
       clearTimeout(timer);
       pending = false;
       for (const field of f) field.disabled = false;
+      if (widget && window.turnstile) window.turnstile.reset(widget);
     }
   });
 })();

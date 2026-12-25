@@ -1,3 +1,4 @@
+# Only public site and two separated queue interfaces. Never starts CRM or n8n.
 name: logicgrit
 x-receiver: &receiver
   build:
@@ -5,26 +6,21 @@ x-receiver: &receiver
     dockerfile: deploy/Dockerfile.receiver
   restart: unless-stopped
   read_only: true
-  tmpfs: [/tmp]
+  tmpfs: [/tmp:size=16m]
   security_opt: [no-new-privileges:true]
   cap_drop: [ALL]
-  mem_limit: 192m
-  cpus: 0.35
-  environment: &receiver-env
-    WEB_ORIGIN: ${LG_WEB_ORIGIN:?set LG_WEB_ORIGIN}
-    LEADS_DB: /data/leads.sqlite
-    N8N_INTAKE_URL: http://n8n:5678/webhook/logicgrit-intake-v1
-    LG_ALLOW_INTERNAL_WEBHOOK: "1"
-    N8N_TOKEN: ${LG_INTAKE_TOKEN:?set LG_INTAKE_TOKEN}
-    STORAGE_TOKEN: ${LG_STORAGE_TOKEN:?set LG_STORAGE_TOKEN}
+  mem_limit: 128m
+  cpus: 0.30
+  pids_limit: 32
   volumes:
     - lead_data:/data
-
 services:
   web:
     build:
       context: ..
       dockerfile: deploy/Dockerfile.web
+      args:
+        LG_TURNSTILE_SITE_KEY: ${LG_TURNSTILE_SITE_KEY:?configure public site key}
     restart: unless-stopped
     mem_limit: 96m
     cpus: 0.25
@@ -32,81 +28,31 @@ services:
     networks:
       edge:
         aliases: [lg-web]
-
-  crm:
-    build:
-      context: ${LG_CRM_CONTEXT:?set path to CRM checkout}
-    restart: unless-stopped
-    read_only: true
-    tmpfs: [/tmp]
-    security_opt: [no-new-privileges:true]
-    cap_drop: [ALL]
-    mem_limit: 384m
-    cpus: 0.50
-    environment:
-      NODE_ENV: production
-      PORT: "3000"
-      DATABASE_URL: ${LG_CRM_DATABASE_URL:?set CRM database URL locally}
-      APP_MASTER_KEY_BASE64: ${LG_CRM_MASTER_KEY:?preserve existing CRM master key}
-      APP_ORIGIN: ${LG_CRM_ORIGIN:?set CRM HTTPS origin}
-      TRUST_PROXY_HOPS: "1"
-      SESSION_TTL_HOURS: "8"
-      PROSPECT_API_TOKEN_SHA256: ${LG_CRM_TOKEN_HASH:-}
-    networks:
-      edge:
-        aliases: [lg-crm]
-
   intake:
     <<: *receiver
     environment:
-      <<: *receiver-env
-      LG_TRUSTED_PROXY_IP: ${LG_TRUSTED_PROXY_IP:?set Caddy edge IP}
+      WEB_ORIGIN: ${LG_WEB_ORIGIN:?set HTTPS origin}
+      LEADS_DB: /data/leads.sqlite
+      LG_TRUSTED_PROXY_IP: ${LG_TRUSTED_PROXY_IP:?set verified Caddy edge IP}
+      TURNSTILE_SECRET: ${LG_TURNSTILE_SECRET:?configure backend secret}
     networks:
       edge:
         aliases: [lg-intake]
-      worker: {}
-
   storage:
     <<: *receiver
-    command: ["gunicorn","--bind=0.0.0.0:8080","--workers=1","--threads=2","--timeout=25","--worker-tmp-dir=/tmp","wsgi:private"]
-    networks: [worker]
-
-  n8n:
-    image: ${LG_N8N_IMAGE:?pin an approved n8n image}
-    restart: unless-stopped
-    mem_limit: 768m
-    cpus: 0.65
-    security_opt: [no-new-privileges:true]
     environment:
-      N8N_HOST: localhost
-      N8N_PORT: "5678"
-      N8N_PROTOCOL: http
-      N8N_EDITOR_BASE_URL: http://localhost:15678/
-      WEBHOOK_URL: http://n8n:5678/
-      N8N_ENCRYPTION_KEY: ${LG_N8N_ENCRYPTION_KEY:?set independent encryption key}
-      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
-      N8N_DIAGNOSTICS_ENABLED: "false"
-      N8N_BLOCK_ENV_ACCESS_IN_NODE: "true"
-      N8N_CONCURRENCY_PRODUCTION_LIMIT: "3"
-      EXECUTIONS_DATA_SAVE_ON_ERROR: none
-      EXECUTIONS_DATA_SAVE_ON_SUCCESS: none
-      EXECUTIONS_DATA_SAVE_MANUAL_EXECUTIONS: "false"
-      EXECUTIONS_DATA_PRUNE: "true"
-      EXECUTIONS_DATA_MAX_AGE: "168"
-      GENERIC_TIMEZONE: America/Bogota
-      TZ: America/Bogota
-    ports:
-      - "127.0.0.1:15678:5678"
-    volumes:
-      - n8n_data:/home/node/.n8n
-    networks: [worker]
-
+      LEADS_DB: /data/leads.sqlite
+      STORAGE_TOKEN: ${LG_STORAGE_TOKEN:?set private storage token}
+    command: ["gunicorn","--bind=0.0.0.0:8080","--workers=1","--threads=2","--timeout=25","--worker-tmp-dir=/tmp","wsgi:private"]
+    networks:
+      automation:
+        aliases: [lg-storage]
 networks:
   edge:
     external: true
     name: ${LG_EDGE_NETWORK:-logicgrit_edge}
-  worker: {}
-
+  automation:
+    external: true
+    name: ${LG_AUTOMATION_NETWORK:-logicgrit_automation}
 volumes:
   lead_data:
-  n8n_data:

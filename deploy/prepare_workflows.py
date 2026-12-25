@@ -15,12 +15,13 @@ def prepare(crm_origin, mail_from, mail_sales, mail_admin, output):
     if any(not re.fullmatch(r"[A-Za-z0-9_.+%-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,63}", address) for address in emails):
         raise ValueError('Use email addresses without display names')
     output.mkdir(parents=True,exist_ok=True)
-    for source in sorted((ROOT/'fase3/integracion').glob('0*.json')):
+    for name in ('02-crm.json', '03-notificaciones.json'):
+        source = ROOT/'fase3/integracion'/name
         flow=json.loads(source.read_text())
         for node in flow['nodes']:
             p=node['parameters']
             if 'url' in p:
-                p['url']=p['url'].replace('={{ $vars.LG_STORAGE_ORIGIN }}','http://storage:8080').replace('={{ $vars.LG_CRM_URL }}',crm_origin)
+                p['url']=p['url'].replace('={{ $vars.LG_STORAGE_ORIGIN }}','http://lg-storage:8080').replace('={{ $vars.LG_CRM_URL }}',crm_origin)
             if 'fromEmail' in p: p['fromEmail']=mail_from
             if 'toEmail' in p:
                 p['toEmail']=p['toEmail'].replace('$vars.LG_MAIL_SALES',json.dumps(mail_sales)).replace('$vars.LG_MAIL_ADMIN',json.dumps(mail_admin))

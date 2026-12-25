@@ -3,7 +3,11 @@ logicgrit.com {
   encode zstd gzip
   @intake path /api/requests
   handle @intake {
+    request_body {
+      max_size 24576
+    }
     reverse_proxy lg-intake:8080 {
+      # Do not enable under Cloudflare until trusted proxy/client_ip is verified.
       header_up X-LG-Client-IP {remote_host}
     }
   }
@@ -16,8 +20,4 @@ logicgrit.com {
 }
 www.logicgrit.com {
   redir https://logicgrit.com{uri} permanent
-}
-crm.logicgrit.com {
-  header X-Robots-Tag "noindex, nofollow, noarchive"
-  reverse_proxy lg-crm:3000
 }

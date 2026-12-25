@@ -36,11 +36,6 @@ def finish(result):
 
 
 def generate():
-    workflow('01-recepcion', [
-        node('Solicitud','webhook',0,{'httpMethod':'POST','path':'logicgrit-intake-v1',
-             'authentication':'headerAuth','responseMode':'lastNode','options':{}}),
-        post('Registrar',260,'/store','={{ $json.body }}')
-    ], [('Solicitud','Registrar')])
     for channel in ['crm','mail']:
         nodes = [
             node('Reloj','scheduleTrigger',0,{'rule':{'interval':[{'field':'minutes','minutesInterval':1}]}}),

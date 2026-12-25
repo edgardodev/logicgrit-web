@@ -1,7 +1,8 @@
 """Container entry points; private storage is never routed by the public proxy."""
+from functools import lru_cache
 import ipaddress
 import os
-from gateway import application, internal, serve
+from gateway import application, internal, serve, Gateway, database_path
 
 def public(env,start):
     # Caddy overwrites this header. Trust only its explicit IP on the edge network.
@@ -16,3 +17,10 @@ def public(env,start):
 
 def private(env,start):
     return internal(env,start)
+
+def staging(env, start):
+    return serve(_staging().accept, env, start)
+
+@lru_cache
+def _staging():
+    return Gateway(database_path(), ['http://127.0.0.1:18081'], mode='test')

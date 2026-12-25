@@ -41,15 +41,17 @@ def bundle(out, ext, detail):
     return name
 
 
-def policy(hashes):
+def policy(hashes, trial):
+    cf = ' https://challenges.cloudflare.com' if form.site_key(trial) else ''
+    frames = cf.strip() or "'none'"
     return ("default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'self' "
-            + ' '.join(hashes) + "; style-src 'self'; img-src 'self' data:; font-src 'self'; "
-              "connect-src 'self'; form-action 'self'; frame-src 'none'")
+            + ' '.join(hashes) + cf + "; style-src 'self'; img-src 'self' data:; font-src 'self'; "
+              "connect-src 'self'" + cf + "; form-action 'self'; frame-src " + frames)
 
 
 def headers(hashes, trial):
     values = {
-        'Content-Security-Policy': policy(hashes) + "; frame-ancestors 'none'",
+        'Content-Security-Policy': policy(hashes, trial) + "; frame-ancestors 'none'",
         'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY',
         'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
         'Referrer-Policy': 'strict-origin-when-cross-origin',
@@ -108,13 +110,15 @@ def seo(lang, key, trial, resources, hashes):
                 if not re.fullmatch(r'[A-Za-z0-9_-]{5,256}', value):
                     raise ValueError(env)
                 verification += f'<meta name="{name}" content="{value}">'
+    challenge_script = ('<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>'
+                        if form.site_key(trial) else '')
     return f'''<!doctype html>
 <html lang="{lang}"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#03111f">
 <meta name="robots" content="{'noindex, nofollow' if trial else 'index, follow, max-image-preview:large'}">
-<meta http-equiv="Content-Security-Policy" content="{policy([token])}">
+<meta http-equiv="Content-Security-Policy" content="{policy([token], trial)}">
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <link rel="canonical" href="{url}">
@@ -132,6 +136,7 @@ def seo(lang, key, trial, resources, hashes):
 <link rel="icon" href="/assets/logicgrit-symbol.webp">
 <link rel="stylesheet" href="{resources['css']}">
 <script type="application/ld+json">{ld}</script>
+{challenge_script}
 <script src="{resources['js']}" defer></script></head>'''
 
 

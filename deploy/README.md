@@ -1,35 +1,46 @@
-# LogicGrit — candidata Docker Compose
-No es una autorización de despliegue. Mantener BJC, Altiora, Render, Neon y Meta intactos hasta aprobar pruebas y plan de reversión. Nunca copiar el .env real a Git ni pegarlo en un chat.
+# Candidata de recepción aislada LogicGrit
+
+Conservar BJC, Altiora, Render, Neon, Meta, DNS, Caddy y la instalación de n8n existente. Este cambio no despliega nada. Nunca compartir .env ni ejecutar down -v sobre un volumen de datos reales.
 
 ## Arquitectura
-Cinco contenedores, porque separamos físicamente la API pública de la API privada de almacenamiento. Web estática (solo dist/release), CRM Node (repositorio hermano), intake WSGI, storage WSGI y n8n con SQLite propio. Intake y storage comparten un volumen SQLite persistente, fuera de la raíz web. Storage no está en edge ni publica puertos. n8n sólo expone 127.0.0.1:15678; accede por SSH port forwarding, no por internet. El CRM usa Neon externo; NO usar el Compose anterior del CRM ni ejecutar schema.sql sobre Neon. Límite agregado propuesto: 1632 MiB y 2,10 CPU equivalentes; son techos individuales, no reservas, ajustarlos tras medir la carga. Verificar margen de RAM y CPU para BJC/Altiora. Sin modelos de IA locales.
 
-## 1. Pruebas iniciales en el laboratorio
-Organizar dos clones hermanos: logicgrit/web y logicgrit/crm. Usar las ramas feature/web-evolution y feature/crm-security-organization comprobando los SHA publicados. Desde web:
+- Web estática (96 MiB), intake WSGI (128 MiB), storage WSGI (128 MiB). Límites de RAM agregados 352 MiB, CPU 0,85; no son reservas y deben verificarse en el host.
+- Caddy conecta únicamente a web/intake en la red externa logicgrit_edge. Intake valida origen, tamaño, datos, límites e idempotencia y Turnstile (hostname y action). Guarda de forma atómica la solicitud y los trabajos en SQLite local. No conoce claves ni rutas de CRM/n8n.
+- Storage comparte únicamente el volumen de cola con intake y conecta a logicgrit_automation, sin publicar puerto ni conectarse a edge. Solo admite POST /claim y /finish con credencial propia. n8n sondea un trabajo por minuto y canal. No hay webhook de entrada.
+- n8n se conserva en /opt/logicgrit/automation, con su volumen, cifrado y editor en localhost vía túnel SSH. No levantar otra instancia. No publicar CRM ni su editor como parte de este Compose. El CRM actual no se modifica; queda pendiente verificar el acceso privado y migración por separado. Nunca usar credenciales Neon en web/intake.
+
+## Prueba de recepción local, sin credenciales
+
+Desde el checkout de la web:
 ```bash
-docker build -f deploy/Dockerfile.web -t logicgrit-web:lab .
-docker build -f deploy/Dockerfile.receiver -t logicgrit-receiver:lab .
-docker build -t logicgrit-crm:lab ../crm
-docker run --rm -p 127.0.0.1:18080:80 logicgrit-web:lab
+docker compose -f deploy/compose.staging.yaml config --quiet
+docker compose -f deploy/compose.staging.yaml up -d --build
 ```
-Abrir http://localhost:18080/es/ y /en/ en el equipo laboratorio. Esta vista estática release no sirve para enviar solicitudes (API deliberadamente ausente); no exponer al público. Probar rutas legales/SEO, navegación y headers. Para probar formulario aislado con correos ficticios, usar fase3/preview.py según OPERACION.md. La integración completa debe probarse por separado con un HTTPS de staging, una base de datos de prueba y n8n/SMTP de ensayo; la configuración de staging no debe contener secretos de producción.
-
-## 2. Preparar red y entorno (solo cuando se autorice VPS)
-Verificar primero subredes existentes, uso RAM, carga, disco y puertos. Crear una red edge dedicada que no se solape. Elegir una IP libre fija en esa red para Caddy; documentarla en LG_TRUSTED_PROXY_IP. La conexión manual de Caddy a edge debe reflejarse posteriormente en su Compose original como red externa con ipv4_address, preservando su red actual. No recrear ni detener Caddy durante las primeras pruebas. No conectar n8n/storage a edge. No reservar puertos 80/443 para LogicGrit. Si 15678 ya está ocupado cambiarlo coordinadamente (puerto Compose y N8N_EDITOR_BASE_URL).
-Copiar deploy/.env.example a deploy/.env y chmod 600. Elegir imagen oficial n8n con versión o digest fijo y validarla en laboratorio. Mantener las claves de cifrado de CRM existentes de forma segura, porque cambiar la llave maestra invalida secretos TOTP actuales; no copiar claves de producción al laboratorio. Generar tres secretos independientes para intake, storage y n8n, además del Bearer CRM de 32 bytes, cuyo SHA256 va en LG_CRM_TOKEN_HASH. No activar integración hasta definir credenciales. La DB de prueba debe inicializarse con schema.sql y migraciones 001/002; para Neon existente verificar respaldo y aplicar sólo migraciones necesarias a copia aislada primero. Validar TLS y permisos con la configuración del CRM en sus docs.
-
+Solo crea un contenedor de prueba, escucha en 127.0.0.1:18081, usa volumen distinto y admite únicamente datos ficticios. No conecta n8n, SMTP o CRM. Desde la terminal del VPS ejecutar:
 ```bash
-docker compose --env-file deploy/.env -f deploy/compose.yaml config --quiet
-docker compose --env-file deploy/.env -f deploy/compose.yaml build --pull
+python3 - <<'PY'
+import json, urllib.request
+lead=json.load(open('fase3/integracion/solicitud.json'))
+origin='http://127.0.0.1:18081'
+req=urllib.request.Request(origin+'/api/requests',json.dumps(dict(lead,website='',test=True)).encode(),
+    {'Content-Type':'application/json','Idempotency-Key':lead['id'],'Origin':origin})
+for _ in range(2):
+    with urllib.request.urlopen(req,timeout=10) as r:
+        print(r.status,r.read().decode())
+PY
 ```
-Estos comandos son referencia para laboratorio; todavía NO ejecutar up en VPS de producción.
+Dos HTTP 201 y el mismo ID. Reiniciar solo el proyecto de prueba y repetir para verificar persistencia. Detener: docker compose -f deploy/compose.staging.yaml down (conserva volumen de ensayo). No usar pruebas reales aquí.
 
-## 3. n8n
-Acceso por túnel SSH local a 127.0.0.1:15678 del servidor (no exponer al público). Abrir http://localhost:15678 desde el PC. Configurar administrador y 2FA si la versión lo permite. Mantener cookie segura; validar acceso vía localhost en el navegador elegido. Usar n8n con volumen propio y credenciales de mínimo privilegio. El webhook privado usa la URL exacta http://n8n:5678/webhook/logicgrit-intake-v1, activada exclusivamente por la configuración explícita del receptor; ninguna URL HTTP externa está permitida. No publicar ningún webhook ni rutas de storage directamente.
-Para evitar depender de variables de proyecto de una edición comercial, preparar importaciones locales inactivas con deploy/prepare_workflows.py y parámetros no secretos (origen CRM HTTPS y correos autorizados). Importar tres JSON, asignar credenciales Header Auth separadas para recepción y storage (Bearer respectivos), Bearer Auth del CRM y SMTP. No activar hasta probar el circuito con datos ficticios. No usar correos existentes de clientes. Los workers siguen intervalo de un minuto, con reintentos y datos de ejecución limitados.
+## Preparación de producción (pendiente)
 
-## 4. Caddy y migración
-El fragmento Caddyfile.logicgrit.example es una propuesta para añadir, no sustituir el archivo existente. El gateway confía únicamente en la IP exacta de Caddy en edge y en el header X-LG-Client-IP que Caddy sobrescribe. Si el dominio usa Cloudflare proxy u otro proxy por delante, remote_host será el proxy, no el visitante: configurar y validar trusted_proxies/client_ip con rangos reales antes de habilitar captación. No confiar en headers del navegador. Validar Caddy con la configuración candidata antes de hacer reload, conservar copia del archivo y comprobar BJC/Altiora antes y después. No cambiar DNS hasta que TLS, rutas y pruebas estén autorizados. La web se publica por el mismo origen que /api/requests. No publicar /store, /claim, /finish ni editor n8n. El CRM conserva la base Neon y el Render anterior como reversión hasta verificar migración. Revisar política de privacidad, retención, backups externos y restauración de SQLite con una copia consistente, no copiar el archivo activo sin procedimiento.
+1. Verificar espacio, RAM, carga, redes y puerto de prueba libre. Comprobar versiones y seguridad del host. Hacer prueba de carga y restauración de copia cifrada de SQLite (API de backup, no copiar un archivo activo sin procedimiento). Definir retención; no borrar pendientes.
+2. Crear widget Turnstile autorizado para el hostname web. Añadir LG_TURNSTILE_SITE_KEY (público) y LG_TURNSTILE_SECRET (solo backend) a deploy/.env sin compartir ni sobrescribir valores; LG_STORAGE_TOKEN independiente ya generado. El build con site key permite exclusivamente el origen oficial del widget en CSP. La prueba no requiere widget. La producción falla cerrada si faltan claves. Probar widget real, expiración, replay, hostname y action antes de abrir el formulario.
+3. Verificar red edge y elegir IP libre fija para Caddy. Reflejarla en el Compose original de Caddy sin detener BJC. LG_TRUSTED_PROXY_IP debe ser esa IP. Si Cloudflare está delante, validar trusted_proxies y client_ip contra rangos oficiales, impedir bypass del origen y configurar protección perimetral de POST /api/requests. El fragmento Caddy de ejemplo presupone conexión directa; no usar remote_host como IP de visitante si hay proxy por delante. No confiar en cabeceras que el cliente puede falsificar. No exponer puertos 80/443 nuevos.
+4. Configurar docker compose --env-file deploy/.env -f deploy/compose.yaml config --quiet. No ejecutar up hasta que se autorice la configuración de red y TLS. No iniciar CRM o n8n desde aquí. Validar rutas, headers, red privada, pruebas de abuso y confirmación sin n8n.
+5. Preparar únicamente 02-crm y 03-notificaciones con prepare_workflows.py. No importar 01-recepcion ni activar el webhook previo. La URL de storage es http://lg-storage:8080 dentro de logicgrit_automation. Asignar Header Auth Authorization Bearer con LG_STORAGE_TOKEN en n8n, nunca en el navegador. Validar/importar los flujos inactivos con credenciales temporales de pruebas. Configurar SMTP y CRM solo tras verificar permisos y conectividad; no contactar clientes de prueba reales. Si CRM privado aún no existe, no activar 02. Los correos no dependen del CRM; entrega SMTP es al menos una vez, no exactamente una vez.
+6. Caddy: añadir únicamente el bloque web tras revisión y backup, validar antes de reload y comprobar BJC/Altiora antes y después. Nada de rutas n8n/storage/CRM públicas. Cambiar DNS solo con autorización y tras prueba HTTPS. Si se mantiene Cloudflare Pages, se necesita igualmente el receptor bajo el mismo origen con un proxy controlado; no publicar la raíz del repo.
+7. Monitorizar cola, RAM, disco, fallos, edad de trabajos, 429 y 503. Límites iniciales: 120 intentos globales/10 min, 20/IP/10 min, 5 nuevos/correo/h, 100 altas/día, 10 000 leads, 20 000 claves y 128 MiB de páginas SQLite. Ajustar después de medir carga. Un atacante distribuido puede agotar cuota; el perímetro sigue siendo necesario. El volumen compartido también es un límite de aislamiento de datos.
 
-## 5. Estado
-Candidata de despliegue, no probada con Docker/Neon/n8n reales aún. Pruebas estáticas y unitarias no equivalen a aprobación de producción. No ejecutar docker compose down -v (borraría datos). Para reversión, conservar volúmenes, volver al Caddy/DNS previo y detener solo el proyecto LogicGrit después de conciliar la cola.
+## Reversión
+
+No ejecutar down -v. Volver a la configuración DNS/Caddy previa solo con autorización. Detener workers si envían mal, preservar cola y conciliar IDs con CRM. No borrar pendientes. Ver fase3/OPERACION.md. Las pruebas locales no equivalen a una auditoría del VPS o una integración real.

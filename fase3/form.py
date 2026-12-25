@@ -1,4 +1,14 @@
+import os
+import re
+
 from contract import INTEREST, SERVICES
+
+
+def site_key(trial):
+    value = '' if trial else os.getenv('LG_TURNSTILE_SITE_KEY', '')
+    if value and not re.fullmatch(r'[A-Za-z0-9_-]{10,100}', value):
+        raise ValueError('Invalid public Turnstile site key')
+    return value
 
 
 def render(lang, trial, preset):
@@ -13,6 +23,9 @@ def render(lang, trial, preset):
               'Private test. Use sample details and an address such as demo@example.com. Your request stays in the test database and no messages are sent.')
             if trial else t('Usaremos estos datos para atender tu consulta.', 'We use these details to respond to your inquiry.'))
     button = (t('Registrar prueba', 'Save test request') if trial else t('Enviar solicitud', 'Submit inquiry'))
+    key = site_key(trial)
+    widget = (f'<div class="lg-full cf-turnstile" data-sitekey="{key}" data-action="contact" '
+              f'data-theme="dark" data-size="flexible" data-language="{lang}"></div>') if key else ''
     return f'''<form class="lg-inquiry" id="inquiry" data-test="{str(trial).lower()}" action="/api/requests" method="post" aria-labelledby="form-title" aria-describedby="form-note">
       <strong id="form-title">{t('Cuéntanos tu proyecto', 'Tell us about your project')}</strong>
       <small id="form-note">{note} {t('* Campo obligatorio.', '* Required field.')}</small>
@@ -40,6 +53,7 @@ def render(lang, trial, preset):
       <label class="lg-full lg-check"><input type="checkbox" name="consent" required><span>{t(
           'Autorizo el tratamiento de mis datos para atender esta solicitud según la', 'I consent to the processing of my data to handle this request under the')}
         <a href="/politica-de-privacidad/" target="_blank" rel="noopener">{t('política de privacidad', 'privacy policy (Spanish)')}</a>. *</span></label>
+      {widget}
       <button class="lg-full" type="submit" disabled>{button} <span aria-hidden="true">→</span></button>
       <noscript class="lg-full">{t('Activa JavaScript para enviar el formulario o usa el correo.', 'Enable JavaScript to submit this form or use email.')}</noscript>
       <div class="lg-full" role="status" aria-live="polite" aria-atomic="true"></div>
